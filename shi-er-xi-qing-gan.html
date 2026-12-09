@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测试馆</title>
+    <!-- 注意：本文件不引用任何外部字体、CDN、图片，纯离线可打开。 -->
+    <style>
+      :root {
+        --bg: #eceef7;
+        --bg-deep: #dfe3f2;
+        --surface: #f7f8fd;
+        --surface-2: #ffffff;
+        --ink: #1d2140;
+        --ink-soft: #4a4f75;
+        --ink-faint: #7a7fa3;
+        --gold: #a07d2c;
+        --gold-bright: #c39a3a;
+        --line: #c9cde4;
+        --seal: #b3372c;
+        --card-bg: #171b38;
+        --card-bg-2: #1f2447;
+        --card-ink: #ece7d8;
+        --card-soft: #b9bcda;
+        --card-gold: #d9b45c;
+        --shadow: 0 10px 30px rgba(29, 33, 64, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10122a;
+          --bg-deep: #0b0d20;
+          --surface: #191c38;
+          --surface-2: #1e2247;
+          --ink: #e9e7f5;
+          --ink-soft: #b6b8d6;
+          --ink-faint: #8487ad;
+          --gold: #d9b45c;
+          --gold-bright: #e8c877;
+          --line: #333763;
+          --seal: #c8453a;
+          --card-bg: #1a1e40;
+          --card-bg-2: #232850;
+          --card-ink: #f2ecd9;
+          --card-soft: #c2c4e0;
+          --card-gold: #e3c169;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+      }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 0 18px 48px; }
+      .view { display: none; }
+      .view.active { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .view.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero {
+        margin: 0 -18px;
+        padding: 46px 20px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, #232850, #171b38 72%);
+        border-radius: 0 0 26px 26px;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; width: 360px; height: 360px;
+        left: 50%; top: -200px; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(217, 180, 92, .4), transparent 70%);
+        border-radius: 50%;
+      }
+      .hero::after {
+        content: "测";
+        position: absolute; right: -14px; bottom: -58px;
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 190px; font-weight: 900; line-height: 1;
+        color: rgba(217, 180, 92, .07);
+        pointer-events: none;
+      }
+      .hero-seal {
+        position: relative; z-index: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 9px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 25px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+        margin-bottom: 14px;
+      }
+      .hero .over {
+        position: relative; z-index: 1;
+        font-size: 13px; letter-spacing: .5em; text-indent: .5em;
+        color: var(--card-gold); font-weight: 700; margin: 0 0 6px;
+      }
+      .hero h1 {
+        position: relative; z-index: 1;
+        margin: 0;
+        font-size: clamp(40px, 11vw, 56px);
+        font-weight: 900; letter-spacing: .08em;
+        color: #f2ecd9;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      .hero-sub {
+        position: relative; z-index: 1;
+        margin: 12px 0 0; font-size: 14.5px; color: #c2c4e0;
+      }
+      .intro {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        margin: 20px 6px 0;
+      }
+      .intro b { color: var(--ink); }
+      .meta-row {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+        margin: 16px 0 22px;
+      }
+      .meta-row span {
+        font-size: 12.5px; color: var(--ink-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .btn {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px; font-weight: 700; letter-spacing: .12em;
+        font-family: inherit;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #fff8e7;
+        box-shadow: 0 8px 22px rgba(160, 125, 44, .35);
+        text-shadow: 0 1px 2px rgba(90, 64, 0, .35);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: none;
+        font-size: 15px; letter-spacing: .06em;
+      }
+      .hint { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 0; }
+
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 38px 2px 14px;
+      }
+      .section-head h2 {
+        margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .06em;
+      }
+      .section-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+      .atlas {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      @media (min-width: 560px) { .atlas { grid-template-columns: 1fr 1fr 1fr; } }
+      .atlas-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      .atlas-card h3 { margin: 8px 0 4px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em; }
+      .atlas-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .seal {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 7px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 19px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+      }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { padding-top: 26px; }
+      .progress-meta {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--ink-faint); margin-bottom: 8px;
+      }
+      .progress-meta .now { color: var(--gold); font-weight: 700; font-size: 15px; }
+      .bar {
+        height: 6px; border-radius: 999px;
+        background: var(--line); overflow: hidden;
+      }
+      .bar i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+        border-radius: 999px;
+        transition: width .35s ease;
+      }
+      .q-num {
+        margin: 30px 0 2px; font-size: 13px; letter-spacing: .35em;
+        color: var(--gold); font-weight: 700;
+      }
+      .q-text {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.45; letter-spacing: .02em;
+      }
+      .options { display: grid; gap: 12px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; text-align: left;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 16px;
+        font-size: 16px; font-family: inherit; color: var(--ink);
+        cursor: pointer; min-height: 56px;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(.99); }
+      .opt .mark {
+        flex: none;
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
+        font-family: "Songti SC", serif;
+      }
+      .opt.picked {
+        border-color: var(--gold);
+        background: #f6ecd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        .opt.picked { background: #2c2f5e; }
+      }
+      .opt.picked .mark { background: var(--gold); color: #fff8e7; }
+      .quiz-nav { margin-top: 22px; }
+      .back-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-faint); font-size: 14px; font-family: inherit;
+        padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- 揭晓中 ---------- */
+      .reveal { text-align: center; padding: 90px 10px 60px; }
+      .moon {
+        width: 74px; height: 74px; margin: 0 auto 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #f6e2a0, #d9b45c 62%, #b98f34);
+        box-shadow: 0 0 44px rgba(217, 180, 92, .55);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.07); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .moon { animation: none; } }
+      .reveal h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: .1em; }
+      .reveal p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "。"; } 50% { content: "。。"; } 75% { content: "。。。"; } }
+
+      /* ---------- 结果 ---------- */
+      .result-wrap { padding-top: 26px; }
+      .result-label { text-align: center; font-size: 13px; letter-spacing: .45em; text-indent: .45em; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+      .result-card {
+        background: linear-gradient(160deg, var(--card-bg-2), var(--card-bg));
+        color: var(--card-ink);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        position: relative;
+        box-shadow: 0 18px 44px rgba(10, 12, 32, .35);
+        overflow: hidden;
+      }
+      .result-card::before {
+        content: ""; position: absolute; inset: 9px;
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 13px; pointer-events: none;
+      }
+      .result-card .seal { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; font-size: 24px; }
+      .r-name {
+        margin: 0; font-size: clamp(34px, 10vw, 48px);
+        font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+        color: var(--card-ink);
+        padding-right: 52px;
+      }
+      .r-era { margin: 8px 0 0; font-size: 14px; color: var(--card-gold); letter-spacing: .14em; }
+      .r-big {
+        margin: 18px 0 0;
+        font-size: clamp(58px, 16vw, 78px); font-weight: 900; line-height: 1;
+        color: var(--card-gold);
+      }
+      .r-big small { font-size: 30px; }
+      .r-level {
+        display: inline-block; margin: 12px 0 0;
+        border: 1px solid rgba(217, 180, 92, .55); border-radius: 999px;
+        padding: 4px 14px; font-size: 14px; font-weight: 700;
+        color: var(--card-gold); letter-spacing: .08em;
+      }
+      .r-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+      .r-stat {
+        border: 1px solid rgba(217, 180, 92, .45); border-radius: 999px;
+        padding: 5px 12px; font-size: 13px; color: var(--card-gold);
+      }
+      .r-stat b { color: var(--card-ink); font-weight: 700; }
+      .r-verdict {
+        margin: 20px 0 0; font-size: 18.5px; font-weight: 700; line-height: 1.55;
+        color: var(--card-ink);
+      }
+      .r-verdict::before { content: "「"; color: var(--card-gold); }
+      .r-verdict::after { content: "」"; color: var(--card-gold); }
+      .r-desc { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--card-soft); }
+      .radar-wrap { margin: 20px auto 0; max-width: 300px; }
+      .radar-wrap svg { width: 100%; height: auto; display: block; }
+      .r-rows { margin-top: 22px; border-top: 1px dashed rgba(217, 180, 92, .4); padding-top: 18px; display: grid; gap: 13px; }
+      .r-row { display: flex; gap: 12px; font-size: 14.5px; }
+      .r-row dt {
+        flex: none; width: 74px; color: var(--card-gold);
+        font-weight: 700; letter-spacing: .08em; margin: 0;
+      }
+      .r-row dd { margin: 0; color: var(--card-ink); line-height: 1.6; }
+      .r-foot {
+        margin: 22px 0 0; text-align: center;
+        font-size: 12px; letter-spacing: .3em; color: var(--card-soft);
+      }
+      .result-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .shot-hint { text-align: center; font-size: 13px; color: var(--ink-faint); margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 首页 -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-seal" id="hero-seal">测</div>
+          <p class="over serif" id="hero-over"></p>
+          <h1 class="serif" id="hero-title"></h1>
+          <p class="hero-sub" id="hero-sub"></p>
+        </div>
+        <p class="intro" id="intro"></p>
+        <div class="meta-row" id="meta-row"></div>
+        <button class="btn btn-gold serif" id="btn-start" type="button"></button>
+        <p class="hint" id="hint"></p>
+
+        <div class="section-head">
+          <h2 class="serif" id="atlas-title"></h2>
+          <p id="atlas-sub"></p>
+        </div>
+        <div class="atlas" id="atlas"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-top">
+          <div class="progress-meta">
+            <span id="quiz-note">凭感觉选，别回头改</span>
+            <span><span class="now" id="q-now">1</span> / 12</span>
+          </div>
+          <div class="bar"><i id="bar-fill"></i></div>
+          <p class="q-num serif" id="q-num">第 一 题</p>
+          <h2 class="q-text serif" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="quiz-nav">
+            <button class="back-btn" id="btn-back" type="button">← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 揭晓中 -->
+      <section class="view" id="view-reveal">
+        <div class="reveal">
+          <div class="moon" aria-hidden="true"></div>
+          <h2 class="serif" id="reveal-title"></h2>
+          <p id="reveal-sub"></p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" id="view-result">
+        <div class="result-wrap">
+          <p class="result-label" id="result-label"></p>
+          <article class="result-card" id="result-card"></article>
+          <div class="result-actions">
+            <button class="btn btn-gold serif" id="btn-again" type="button">再 测 一 次</button>
+            <button class="btn btn-ghost" id="btn-home" type="button">看看其他结果</button>
+          </div>
+          <p class="shot-hint" id="shot-hint"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============================================================
+         只改这一段：CONFIG / RESULTS / QUESTIONS
+         下面的引擎代码不要改。
+         占位符填完要全部替换掉，一个都不能留。
+         ============================================================ */
+
+      var CONFIG = {
+        title: "十二系情感人设测试",
+        heroSeal: "情",
+        over: "十二系情感人设档案",
+        heroSub: "你谈起恋爱来，到底是哪一款？",
+        intro: "12 道题，一分钟测出你谈恋爱的真实人设。<br>别装，选第一反应那个。<br><b>测完发给对象，让他看看准不准。</b>",
+        meta: ["12 道题，一分钟测完", "凭感觉选，选错不退", "12 种结果"],
+        startBtn: "测测我谈恋爱啥人设",
+        hint: "测完记得截图发给对象对答案",
+        atlasTitle: "十二系人设图鉴",
+        atlasSub: "12 种结果，先偷看一眼你是哪款",
+        quizNote: "凭感觉选，别回头改",
+        revealTitle: "正在翻你的恋爱档案",
+        revealSub: "别急，正在看你平时怎么黏人的",
+        resultLabel: "你 的 结 果 是",
+        shotHint: "截图存好，发给朋友对一对。",
+        mode: "count",
+        order: ["bingjiao", "diaoxi", "chunai", "gaoleng", "nianren", "aojiao", "wenrou", "dushe", "shekong", "sheniu", "bailan", "juanwang"],
+        bands: [],
+        levels: [],
+        atlas: [
+          { seal: "娇", name: "病娇", tagline: "爱你爱到离谱，占有欲直接拉满" },
+          { seal: "钓", name: "钓系", tagline: "不主动不拒绝，让人上头又抓不住" },
+          { seal: "纯", name: "纯爱", tagline: "牵个手都能开心一整天" },
+          { seal: "冷", name: "高冷", tagline: "看着很难追，其实心里早就软了" },
+          { seal: "粘", name: "粘人", tagline: "恨不得 24 小时都挂在对象身上" },
+          { seal: "傲", name: "傲娇", tagline: "嘴上说不要，身体比谁都诚实" },
+          { seal: "柔", name: "温柔", tagline: "脾气好到离谱，是个行走的小太阳" },
+          { seal: "毒", name: "毒舌", tagline: "一句话能把人怼到墙角，但句句是真话" },
+          { seal: "恐", name: "社恐", tagline: "恋爱也想躲起来，社恐的爱很安静" },
+          { seal: "牛", name: "社牛", tagline: "走到哪嗨到哪，恋爱也要热热闹闹" },
+          { seal: "摆", name: "摆烂", tagline: "爱咋咋地，躺平也是一种态度" },
+          { seal: "卷", name: "卷王", tagline: "谈恋爱也要进步，卷完自己卷对象" }
+        ]
+      };
+
+      var RESULTS = {
+        bingjiao: {
+          seal: "娇", name: "病娇", sub: "占有欲拉满型",
+          verdict: "你爱一个人，就是想把他揣兜里，谁都别想碰",
+          desc: "你对对象的好是真的，管得严也是真的。对象回消息慢一点，你脑子里已经演完八集连续剧了。不是你不信任他，是你太怕失去了。",
+          stats: [{ k: "稀有度", v: "仅3.1%的人" }],
+          rows: [
+            ["你的日常", "对象手机亮一下你都想看一眼，定位共享开了就不想关。"],
+            ["对象眼中的你", "又甜又吓人，温柔的时候能把人宠上天，吃醋的时候能把人吓一跳。"],
+            ["翻车现场", "半夜翻对象手机翻到天亮，结果只翻到他和兄弟约开黑的记录。"],
+            ["适合你的爱情", "找个能给你满满安全感的人，能接住你的占有欲，不嫌你管得多。"]
+          ]
+        },
+        diaoxi: {
+          seal: "钓", name: "钓系", sub: "若即若离型",
+          verdict: "你不是不喜欢，是喜欢让人先着急",
+          desc: "你太懂怎么拿捏分寸了，回消息永远慢半拍，朋友圈永远留一半。不是你冷淡，是你享受那种被人惦记的感觉。",
+          stats: [{ k: "稀有度", v: "仅6.4%的人" }],
+          rows: [
+            ["你的日常", "精修自拍发朋友圈，评论区夸你好看，你回个表情就跑了。"],
+            ["对象眼中的你", "像猫一样，凑过来蹭一下，转头就跑，让人又爱又抓狂。"],
+            ["翻车现场", "同时钓两个人，结果俩人在评论区撞上了，当场社死。"],
+            ["适合你的爱情", "找个有耐心又经得起撩的人，太急的会被你吓跑，太冷的你又觉得没劲。"]
+          ]
+        },
+        chunai: {
+          seal: "纯", name: "纯爱", sub: "初恋感拉满型",
+          verdict: "你谈恋爱就图一个真心，牵手都能乐半天",
+          desc: "你没那么多套路，喜欢就是喜欢，对象给你带杯奶茶你能开心一下午。在别人眼里你有点傻，但这份干净现在真的很少见了。",
+          stats: [{ k: "稀有度", v: "仅8.9%的人" }],
+          rows: [
+            ["你的日常", "和对象压马路、吃路边摊、分享同一副耳机，就这么简单也很快乐。"],
+            ["对象眼中的你", "像刚谈恋爱的高中生，眼神干净，笑起来特别真。"],
+            ["翻车现场", "认真准备了手写情书，结果对象以为是搞笑的，笑了你一晚上。"],
+            ["适合你的爱情", "找个同样真诚的人，别找玩套路的，你玩不过，也没必要玩。"]
+          ]
+        },
+        gaoleng: {
+          seal: "冷", name: "高冷", sub: "外冷内热型",
+          verdict: "你看着像块冰，其实心里早就化了",
+          desc: "你不爱说话，微信回个嗯都能让人琢磨半天。但对象真有事，你比谁都上心，半夜也能爬起来帮他处理。你的好都在行动里，不在嘴上。",
+          stats: [{ k: "稀有度", v: "仅7.2%的人" }],
+          rows: [
+            ["你的日常", "朋友圈三个月一条，还是转发的，群里潜水从来不冒泡。"],
+            ["对象眼中的你", "刚开始以为你很难追，熟了才发现你其实挺好哄的。"],
+            ["翻车现场", "想关心对象，结果只发了个哦，对方气得一晚上没理你。"],
+            ["适合你的爱情", "找个能读懂你冷脸下面那句关心的人，别找玻璃心的，扛不住你的嗯。"]
+          ]
+        },
+        nianren: {
+          seal: "粘", name: "粘人", sub: "24 小时挂件型",
+          verdict: "你谈恋爱就是想黏着他，分开一小时都嫌多",
+          desc: "你不是离不开人，是离不开他。对象去上个厕所你都要问一句好了没，视频能打一晚上，挂了还想再打一个。你的爱就是这么直接。",
+          stats: [{ k: "稀有度", v: "仅9.5%的人" }],
+          rows: [
+            ["你的日常", "微信置顶是他，聊天记录一天能刷几百条，睡前必须说晚安。"],
+            ["对象眼中的你", "像个小挂件，走到哪跟到哪，烦是烦，走了又舍不得。"],
+            ["翻车现场", "对象加班没回消息，你连发二十条，手机差点被他拉黑。"],
+            ["适合你的爱情", "找个同样黏人或者特别有耐心的人，太独立的你会觉得他不爱你。"]
+          ]
+        },
+        aojiao: {
+          seal: "傲", name: "傲娇", sub: "嘴硬心软型",
+          verdict: "你嘴上说的每一句不要，翻译过来都是快来哄我",
+          desc: "你就是典型的刀子嘴豆腐心，想他了说成随便问问，想吃火锅说成勉强陪他。对象要是真听不懂你的反话，你能气得一晚上睡不着。",
+          stats: [{ k: "稀有度", v: "仅8.1%的人" }],
+          rows: [
+            ["你的日常", "口头禅是我才没有，我才不在乎，转头就把聊天记录翻了三遍。"],
+            ["对象眼中的你", "别扭是别扭，但别扭得挺可爱的，哄两句就好了。"],
+            ["翻车现场", "嘴硬说不去约会，结果对象真没来，你在家气得把枕头都捶扁了。"],
+            ["适合你的爱情", "找个会翻译你反话的人，能听懂你的不要就是要，不用你把话说破。"]
+          ]
+        },
+        wenrou: {
+          seal: "柔", name: "温柔", sub: "行走的小太阳型",
+          verdict: "你脾气好到离谱，吵架都吵不起来",
+          desc: "你很少发火，对象惹你生气了，你先想的是他今天是不是太累了。你把日子过得熨熨帖帖的，跟你在一起特别安心，就是有时候委屈了也不说。",
+          stats: [{ k: "稀有度", v: "仅10.3%的人" }],
+          rows: [
+            ["你的日常", "记得对象爱吃什么、怕什么冷，天冷了先给他把外套准备好。"],
+            ["对象眼中的你", "像家里的一盏灯，回来看到你在，心就定了。"],
+            ["翻车现场", "忍了半天没发火，最后憋出一句没事，对象还以为你真没事。"],
+            ["适合你的爱情", "找个懂得心疼你的人，别找只会索取的，你的好值得被好好接住。"]
+          ]
+        },
+        dushe: {
+          seal: "毒", name: "毒舌", sub: "句句戳心型",
+          verdict: "你骂人是真的狠，爱人也是真的真",
+          desc: "你的嘴就没饶过谁，对象穿错衣服你能当场点评三分钟。但你说的都是实话，而且对象真难过的时候，你怼完别人转头就来哄他。",
+          stats: [{ k: "稀有度", v: "仅5.7%的人" }],
+          rows: [
+            ["你的日常", "群里最会接梗的那个，一句话能把全场逗笑，也能把人怼到墙角。"],
+            ["对象眼中的你", "嘴上不饶人，心里比谁都护短，别人说他一句你第一个不答应。"],
+            ["翻车现场", "开玩笑开过头，把对象怼哭了，哄了半小时才哄好。"],
+            ["适合你的爱情", "找个心理素质好、听得懂玩笑的人，玻璃心跟你过不下去。"]
+          ]
+        },
+        shekong: {
+          seal: "恐", name: "社恐", sub: "安静陪伴型",
+          verdict: "你不是不爱，是你的爱都藏在安静里",
+          desc: "你害怕人多的场合，聚会能躲就躲，连打电话都要做半天心理建设。但两个人单独待着的时候，你特别放松，你的爱就是安安静静地陪着他。",
+          stats: [{ k: "稀有度", v: "仅11.6%的人" }],
+          rows: [
+            ["你的日常", "能发微信绝不打电话，能点外卖绝不去堂食，角落里的座位是你的安全区。"],
+            ["对象眼中的你", "话不多，但每次开口都是真心话，安静起来也挺治愈的。"],
+            ["翻车现场", "对象带你去见他朋友，你全程低头玩手机，回去被他说了半天。"],
+            ["适合你的爱情", "找个懂你、愿意给你留空间的人，别找天天拉你出门社交的，你会累死。"]
+          ]
+        },
+        sheniu: {
+          seal: "牛", name: "社牛", sub: "全场最嗨型",
+          verdict: "你谈恋爱也要热热闹闹的，冷场一秒都受不了",
+          desc: "你是人群里的开心果，走到哪都能聊起来，对象带你出门特别有面子。你喜欢把日子过得热热闹闹的，一个人待着反而会无聊。",
+          stats: [{ k: "稀有度", v: "仅9.8%的人" }],
+          rows: [
+            ["你的日常", "微信里几百个好友，群消息永远 99+，约人吃饭一约就是一大桌。"],
+            ["对象眼中的你", "跟你在一起永远不无聊，就是有时候热闹过头了，想安静一会儿都难。"],
+            ["翻车现场", "聚会上太嗨，把对象的糗事全抖出来了，回家跪了半小时键盘。"],
+            ["适合你的爱情", "找个同样爱热闹、或者愿意陪你热闹的人，太闷的你会觉得日子没意思。"]
+          ]
+        },
+        bailan: {
+          seal: "摆", name: "摆烂", sub: "躺平万岁型",
+          verdict: "谈恋爱嘛，开心最重要，卷什么卷",
+          desc: "你对恋爱没什么胜负欲，不争不抢，对象爱咋咋地。纪念日忘了就忘了，下次补一个就行。你觉得两个人在一起舒服最重要，仪式感什么的随缘。",
+          stats: [{ k: "稀有度", v: "仅12.4%的人" }],
+          rows: [
+            ["你的日常", "周末能躺一天就躺一天，外卖点到门口，剧能追到半夜。"],
+            ["对象眼中的你", "跟你在一起特别没压力，就是有时候太佛了，让人怀疑你到底在不在乎。"],
+            ["翻车现场", "对象精心准备了惊喜，你回了句哦，还行，气氛直接凉了。"],
+            ["适合你的爱情", "找个同样佛系、或者能带动你的人，太较真的人会天天催你上进。"]
+          ]
+        },
+        juanwang: {
+          seal: "卷", name: "卷王", sub: "恋爱也要进步型",
+          verdict: "你连谈恋爱都要列计划，爱也要一起变好",
+          desc: "你是个行动派，定好目标就一定要做到。谈恋爱在你这儿也不是光谈感情，还要一起学习、一起健身、一起攒钱，日子得越过越好才行。",
+          stats: [{ k: "稀有度", v: "仅7.0%的人" }],
+          rows: [
+            ["你的日常", "早上六点起床，健身看书排得满满的，连约会都要提前做攻略。"],
+            ["对象眼中的你", "跟你在一起很有安全感，就是有时候压力有点大，躺平都怕被你嫌弃。"],
+            ["翻车现场", "约会迟到五分钟，你直接列了个改进清单，对象当场愣住了。"],
+            ["适合你的爱情", "找个愿意跟你一起进步的人，别找只想躺平的，你俩迟早要吵起来。"]
+          ]
+        }
+      };
+
+      var QUESTIONS = [
+        { q: "对象半天不回你微信，你第一反应是？", options: [
+          { t: "直接打过去，再不回就去他楼下等着", k: "bingjiao" },
+          { t: "没事，他肯定在忙，等会儿就回了", k: "chunai" },
+          { t: "连发十条：你去哪了，在干嘛，想我没", k: "nianren" },
+          { t: "松口气，正好不用回，我也想静静", k: "shekong" }
+        ]},
+        { q: "周末没安排，你一般怎么过？", options: [
+          { t: "躺床上刷手机，外卖点到门口都不想动", k: "bailan" },
+          { t: "早起健身加看书，顺便把下周计划排满", k: "juanwang" },
+          { t: "约一堆人出来玩，人越多越来劲", k: "sheniu" },
+          { t: "给家里打个电话，顺手煲个汤等对象回来", k: "wenrou" }
+        ]},
+        { q: "对象说想吃火锅，你会怎么回？", options: [
+          { t: "行啊，不过得你请我，还得给我剥虾", k: "diaoxi" },
+          { t: "哼，看你表现吧，勉强陪你吃一次", k: "aojiao" },
+          { t: "嗯", k: "gaoleng" },
+          { t: "你上次吃火锅拉肚子忘了？还吃", k: "dushe" }
+        ]},
+        { q: "你朋友圈一般发点啥？", options: [
+          { t: "和对象的小日常，配个爱心", k: "chunai" },
+          { t: "精修自拍加定位，评论区永远有人夸", k: "diaoxi" },
+          { t: "三个月一条，还是转发的", k: "gaoleng" },
+          { t: "转发抽奖，抽了三年一次没中", k: "bailan" }
+        ]},
+        { q: "对象惹你生气了，你会怎么办？", options: [
+          { t: "表面说没事，半夜翻他手机翻到天亮", k: "bingjiao" },
+          { t: "当场怼回去，句句戳肺管子", k: "dushe" },
+          { t: "先冷静一下，晚上好好跟他聊聊", k: "wenrou" },
+          { t: "气归气，该干的活一件不落，边生气边卷", k: "juanwang" }
+        ]},
+        { q: "公司团建或者朋友聚会，你一般是？", options: [
+          { t: "全场最嗨的那个，挨个加微信", k: "sheniu" },
+          { t: "找个角落坐着，假装玩手机", k: "shekong" },
+          { t: "全程黏着对象，别人说话都插不上", k: "nianren" },
+          { t: "嘴上说不想去，去了玩得比谁都疯", k: "aojiao" }
+        ]},
+        { q: "对象过生日，你准备怎么安排？", options: [
+          { t: "手写卡片加亲手做的蛋糕，心意拉满", k: "chunai" },
+          { t: "提前三天发朋友圈暗示，礼物要他自己猜", k: "diaoxi" },
+          { t: "提前问他想吃什么，安排得妥妥的", k: "wenrou" },
+          { t: "提前一个月就开始准备，精确到他几点起床", k: "bingjiao" }
+        ]},
+        { q: "熬夜追剧到凌晨两点，你会？", options: [
+          { t: "再看一集，反正明天也不想起床", k: "bailan" },
+          { t: "定闹钟六点起，追剧也不能耽误学习", k: "juanwang" },
+          { t: "看完就睡，一句感想都不发", k: "gaoleng" },
+          { t: "立马拉群讨论，半夜还在群里刷屏", k: "sheniu" }
+        ]},
+        { q: "对象当着你的面夸别人好看，你？", options: [
+          { t: "记在小本本上，回家慢慢算账", k: "bingjiao" },
+          { t: "切，那你去找她啊，心里其实酸死了", k: "aojiao" },
+          { t: "哦，那你眼光也就这样了", k: "dushe" },
+          { t: "没事，我也觉得那人挺好看的", k: "chunai" }
+        ]},
+        { q: "和对象吵完架冷战，你会先干嘛？", options: [
+          { t: "憋不到十分钟就先去哄他", k: "nianren" },
+          { t: "等他先低头，我才不先开口", k: "aojiao" },
+          { t: "各忙各的，冷静几天再说", k: "gaoleng" },
+          { t: "躲房间里自己消化，不想见人", k: "shekong" }
+        ]},
+        { q: "有人跟你搞暧昧，你会？", options: [
+          { t: "不拒绝也不答应，先吊着看看", k: "diaoxi" },
+          { t: "直接说我有对象了，别来沾边", k: "nianren" },
+          { t: "客客气气回一句，保持距离", k: "wenrou" },
+          { t: "回他一句你配吗，然后拉黑", k: "dushe" }
+        ]},
+        { q: "半夜突然 emo 了，你会？", options: [
+          { t: "算了，睡一觉明天又是新的一天，躺平万岁", k: "bailan" },
+          { t: "emo 五分钟，然后起来背单词，emo 也不能耽误进步", k: "juanwang" },
+          { t: "直接打电话给闺蜜，聊到天亮", k: "sheniu" },
+          { t: "自己在被窝里消化，天亮就当没发生过", k: "shekong" }
+        ]}
+      ];
+
+      /* ============================================================
+         引擎代码（不要改）
+         ============================================================ */
+
+      var CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+      var MARKS = ["甲", "乙", "丙", "丁"];
+      var state = { idx: 0, answers: [] };
+
+      function show(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildHome() {
+        document.title = CONFIG.title;
+        document.getElementById("hero-seal").textContent = CONFIG.heroSeal;
+        document.getElementById("hero-over").textContent = CONFIG.over;
+        document.getElementById("hero-title").textContent = CONFIG.title;
+        document.getElementById("hero-sub").textContent = CONFIG.heroSub;
+        document.getElementById("intro").innerHTML = CONFIG.intro;
+        var meta = document.getElementById("meta-row");
+        meta.innerHTML = "";
+        CONFIG.meta.forEach(function (m) {
+          var s = document.createElement("span");
+          s.textContent = m;
+          meta.appendChild(s);
+        });
+        document.getElementById("btn-start").textContent = CONFIG.startBtn;
+        document.getElementById("hint").textContent = CONFIG.hint;
+        document.getElementById("atlas-title").textContent = CONFIG.atlasTitle;
+        document.getElementById("atlas-sub").textContent = CONFIG.atlasSub;
+        document.getElementById("quiz-note").textContent = CONFIG.quizNote;
+        document.getElementById("reveal-title").innerHTML = CONFIG.revealTitle + '<span class="dots"></span>';
+        document.getElementById("reveal-sub").textContent = CONFIG.revealSub;
+        document.getElementById("result-label").textContent = CONFIG.resultLabel;
+        document.getElementById("shot-hint").textContent = CONFIG.shotHint;
+        var box = document.getElementById("atlas");
+        box.innerHTML = "";
+        CONFIG.atlas.forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "atlas-card";
+          card.innerHTML = '<span class="seal">' + esc(a.seal) + '</span>' +
+            '<h3 class="serif">' + esc(a.name) + '</h3><p>' + esc(a.tagline) + '</p>';
+          box.appendChild(card);
+        });
+      }
+
+      function renderQuestion() {
+        var item = QUESTIONS[state.idx];
+        document.getElementById("q-now").textContent = state.idx + 1;
+        document.getElementById("bar-fill").style.width = ((state.idx) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "第 " + CN_NUM[state.idx] + " 题";
+        document.getElementById("q-text").textContent = item.q;
+        document.getElementById("btn-back").style.visibility = state.idx === 0 ? "hidden" : "visible";
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="mark">' + MARKS[i] + '</span><span>' + esc(opt.t) + '</span>';
+          b.addEventListener("click", function () { pick(b, opt); });
+          box.appendChild(b);
+        });
+      }
+
+      function pick(btn, opt) {
+        btn.classList.add("picked");
+        state.answers[state.idx] = opt;
+        document.getElementById("bar-fill").style.width = ((state.idx + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          if (state.idx < QUESTIONS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            finish();
+          }
+        }, 240);
+      }
+
+      function computeKey() {
+        var mode = CONFIG.mode;
+        if (mode === "bands") {
+          var jie = 0;
+          state.answers.forEach(function (o) { if (o.k === "jie") jie++; });
+          for (var i = 0; i < CONFIG.bands.length; i++) {
+            var b = CONFIG.bands[i];
+            if (jie >= b.min && jie <= b.max) return b.key;
+          }
+          return CONFIG.bands[CONFIG.bands.length - 1].key;
+        }
+        if (mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          for (var j = 0; j < CONFIG.levels.length; j++) {
+            var lv = CONFIG.levels[j];
+            if (total >= lv.min && total <= lv.max) return lv.key;
+          }
+          return CONFIG.levels[CONFIG.levels.length - 1].key;
+        }
+        if (mode === "mbti") {
+          var c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+          state.answers.forEach(function (o) { if (c[o.d] !== undefined) c[o.d]++; });
+          return (c.E >= c.I ? "E" : "I") + (c.S >= c.N ? "S" : "N") +
+                 (c.T >= c.F ? "T" : "F") + (c.J >= c.P ? "J" : "P");
+        }
+        var scores = {};
+        CONFIG.order.forEach(function (k) { scores[k] = 0; });
+        state.answers.forEach(function (o) { if (scores[o.k] !== undefined) scores[o.k]++; });
+        var best = CONFIG.order[0], bestScore = -1;
+        CONFIG.order.forEach(function (k) {
+          if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+        });
+        return best;
+      }
+
+      function radarSvg(radar) {
+        var n = radar.labels.length;
+        var cx = 150, cy = 150, R = 102;
+        function pt(i, r) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+        }
+        function poly(r) {
+          var s = [];
+          for (var i = 0; i < n; i++) { var p = pt(i, r); s.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+          return s.join(" ");
+        }
+        var g = '<polygon points="' + poly(R) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.66) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.33) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>';
+        var axes = "";
+        for (var i = 0; i < n; i++) {
+          var p = pt(i, R);
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(217,180,92,.18)" stroke-width="1"/>';
+        }
+        var vals = "";
+        for (var j = 0; j < n; j++) {
+          var v = radar.values[j];
+          var p2 = pt(j, R * Math.max(0, Math.min(100, v)) / 100);
+          vals += p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
+        }
+        var labels = "";
+        for (var k = 0; k < n; k++) {
+          var lp = pt(k, R + 22);
+          labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" fill="#b9bcda" font-size="12.5" text-anchor="middle">' + esc(radar.labels[k]) + "</text>";
+        }
+        return '<div class="radar-wrap"><svg viewBox="0 0 300 300" role="img" aria-label="雷达图">' +
+          g + axes +
+          '<polygon points="' + vals.trim() + '" fill="rgba(217,180,92,.35)" stroke="#d9b45c" stroke-width="2"/>' +
+          labels + "</svg></div>";
+      }
+
+      function renderResult(key) {
+        var a = RESULTS[key];
+        var html = '<span class="seal">' + esc(a.seal) + "</span>" +
+          '<h2 class="r-name serif">' + esc(a.name) + "</h2>" +
+          '<p class="r-era serif">' + esc(a.sub) + "</p>";
+        if (a.big) html += '<p class="r-big serif">' + esc(a.big) + "</p>";
+        if (a.level) html += '<div><span class="r-level">' + esc(a.level) + "</span></div>";
+        if (a.stats && a.stats.length) {
+          html += '<div class="r-stats">' + a.stats.map(function (s) {
+            return '<span class="r-stat">' + esc(s.k) + " <b>" + esc(s.v) + "</b></span>";
+          }).join("") + "</div>";
+        }
+        html += '<p class="r-verdict serif">' + esc(a.verdict) + "</p>" +
+          '<p class="r-desc">' + esc(a.desc) + "</p>";
+        if (a.radar) html += radarSvg(a.radar);
+        html += '<dl class="r-rows" style="margin:22px 0 0;">' + a.rows.map(function (r) {
+          return '<div class="r-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("") + "</dl>" +
+          '<p class="r-foot serif">纯 属 娱 乐 · 准 不 准 你 自 己 心 里 有 数</p>';
+        document.getElementById("result-card").innerHTML = html;
+        show("view-result");
+      }
+
+      function finish() {
+        show("view-reveal");
+        var key = computeKey();
+        var pct = null;
+        if (CONFIG.mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          pct = Math.round(total / 36 * 100);
+        }
+        setTimeout(function () {
+          if (pct !== null && RESULTS[key] && RESULTS[key].big === undefined) {
+            RESULTS[key].big = pct + "%";
+          }
+          renderResult(key);
+        }, 1600);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-home").addEventListener("click", function () {
+        show("view-home");
+      });
+
+      buildHome();
+    </script>
+  </body>
+</html>

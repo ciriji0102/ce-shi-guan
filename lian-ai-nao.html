@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测试馆</title>
+    <!-- 注意：本文件不引用任何外部字体、CDN、图片，纯离线可打开。 -->
+    <style>
+      :root {
+        --bg: #eceef7;
+        --bg-deep: #dfe3f2;
+        --surface: #f7f8fd;
+        --surface-2: #ffffff;
+        --ink: #1d2140;
+        --ink-soft: #4a4f75;
+        --ink-faint: #7a7fa3;
+        --gold: #a07d2c;
+        --gold-bright: #c39a3a;
+        --line: #c9cde4;
+        --seal: #b3372c;
+        --card-bg: #171b38;
+        --card-bg-2: #1f2447;
+        --card-ink: #ece7d8;
+        --card-soft: #b9bcda;
+        --card-gold: #d9b45c;
+        --shadow: 0 10px 30px rgba(29, 33, 64, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10122a;
+          --bg-deep: #0b0d20;
+          --surface: #191c38;
+          --surface-2: #1e2247;
+          --ink: #e9e7f5;
+          --ink-soft: #b6b8d6;
+          --ink-faint: #8487ad;
+          --gold: #d9b45c;
+          --gold-bright: #e8c877;
+          --line: #333763;
+          --seal: #c8453a;
+          --card-bg: #1a1e40;
+          --card-bg-2: #232850;
+          --card-ink: #f2ecd9;
+          --card-soft: #c2c4e0;
+          --card-gold: #e3c169;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+      }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 0 18px 48px; }
+      .view { display: none; }
+      .view.active { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .view.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero {
+        margin: 0 -18px;
+        padding: 46px 20px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, #232850, #171b38 72%);
+        border-radius: 0 0 26px 26px;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; width: 360px; height: 360px;
+        left: 50%; top: -200px; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(217, 180, 92, .4), transparent 70%);
+        border-radius: 50%;
+      }
+      .hero::after {
+        content: "测";
+        position: absolute; right: -14px; bottom: -58px;
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 190px; font-weight: 900; line-height: 1;
+        color: rgba(217, 180, 92, .07);
+        pointer-events: none;
+      }
+      .hero-seal {
+        position: relative; z-index: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 9px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 25px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+        margin-bottom: 14px;
+      }
+      .hero .over {
+        position: relative; z-index: 1;
+        font-size: 13px; letter-spacing: .5em; text-indent: .5em;
+        color: var(--card-gold); font-weight: 700; margin: 0 0 6px;
+      }
+      .hero h1 {
+        position: relative; z-index: 1;
+        margin: 0;
+        font-size: clamp(40px, 11vw, 56px);
+        font-weight: 900; letter-spacing: .08em;
+        color: #f2ecd9;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      .hero-sub {
+        position: relative; z-index: 1;
+        margin: 12px 0 0; font-size: 14.5px; color: #c2c4e0;
+      }
+      .intro {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        margin: 20px 6px 0;
+      }
+      .intro b { color: var(--ink); }
+      .meta-row {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+        margin: 16px 0 22px;
+      }
+      .meta-row span {
+        font-size: 12.5px; color: var(--ink-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .btn {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px; font-weight: 700; letter-spacing: .12em;
+        font-family: inherit;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #fff8e7;
+        box-shadow: 0 8px 22px rgba(160, 125, 44, .35);
+        text-shadow: 0 1px 2px rgba(90, 64, 0, .35);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: none;
+        font-size: 15px; letter-spacing: .06em;
+      }
+      .hint { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 0; }
+
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 38px 2px 14px;
+      }
+      .section-head h2 {
+        margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .06em;
+      }
+      .section-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+      .atlas {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      @media (min-width: 560px) { .atlas { grid-template-columns: 1fr 1fr 1fr; } }
+      .atlas-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      .atlas-card h3 { margin: 8px 0 4px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em; }
+      .atlas-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .seal {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 7px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 19px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+      }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { padding-top: 26px; }
+      .progress-meta {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--ink-faint); margin-bottom: 8px;
+      }
+      .progress-meta .now { color: var(--gold); font-weight: 700; font-size: 15px; }
+      .bar {
+        height: 6px; border-radius: 999px;
+        background: var(--line); overflow: hidden;
+      }
+      .bar i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+        border-radius: 999px;
+        transition: width .35s ease;
+      }
+      .q-num {
+        margin: 30px 0 2px; font-size: 13px; letter-spacing: .35em;
+        color: var(--gold); font-weight: 700;
+      }
+      .q-text {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.45; letter-spacing: .02em;
+      }
+      .options { display: grid; gap: 12px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; text-align: left;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 16px;
+        font-size: 16px; font-family: inherit; color: var(--ink);
+        cursor: pointer; min-height: 56px;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(.99); }
+      .opt .mark {
+        flex: none;
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
+        font-family: "Songti SC", serif;
+      }
+      .opt.picked {
+        border-color: var(--gold);
+        background: #f6ecd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        .opt.picked { background: #2c2f5e; }
+      }
+      .opt.picked .mark { background: var(--gold); color: #fff8e7; }
+      .quiz-nav { margin-top: 22px; }
+      .back-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-faint); font-size: 14px; font-family: inherit;
+        padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- 揭晓中 ---------- */
+      .reveal { text-align: center; padding: 90px 10px 60px; }
+      .moon {
+        width: 74px; height: 74px; margin: 0 auto 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #f6e2a0, #d9b45c 62%, #b98f34);
+        box-shadow: 0 0 44px rgba(217, 180, 92, .55);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.07); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .moon { animation: none; } }
+      .reveal h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: .1em; }
+      .reveal p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "。"; } 50% { content: "。。"; } 75% { content: "。。。"; } }
+
+      /* ---------- 结果 ---------- */
+      .result-wrap { padding-top: 26px; }
+      .result-label { text-align: center; font-size: 13px; letter-spacing: .45em; text-indent: .45em; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+      .result-card {
+        background: linear-gradient(160deg, var(--card-bg-2), var(--card-bg));
+        color: var(--card-ink);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        position: relative;
+        box-shadow: 0 18px 44px rgba(10, 12, 32, .35);
+        overflow: hidden;
+      }
+      .result-card::before {
+        content: ""; position: absolute; inset: 9px;
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 13px; pointer-events: none;
+      }
+      .result-card .seal { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; font-size: 24px; }
+      .r-name {
+        margin: 0; font-size: clamp(34px, 10vw, 48px);
+        font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+        color: var(--card-ink);
+        padding-right: 52px;
+      }
+      .r-era { margin: 8px 0 0; font-size: 14px; color: var(--card-gold); letter-spacing: .14em; }
+      .r-big {
+        margin: 18px 0 0;
+        font-size: clamp(58px, 16vw, 78px); font-weight: 900; line-height: 1;
+        color: var(--card-gold);
+      }
+      .r-big small { font-size: 30px; }
+      .r-level {
+        display: inline-block; margin: 12px 0 0;
+        border: 1px solid rgba(217, 180, 92, .55); border-radius: 999px;
+        padding: 4px 14px; font-size: 14px; font-weight: 700;
+        color: var(--card-gold); letter-spacing: .08em;
+      }
+      .r-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+      .r-stat {
+        border: 1px solid rgba(217, 180, 92, .45); border-radius: 999px;
+        padding: 5px 12px; font-size: 13px; color: var(--card-gold);
+      }
+      .r-stat b { color: var(--card-ink); font-weight: 700; }
+      .r-verdict {
+        margin: 20px 0 0; font-size: 18.5px; font-weight: 700; line-height: 1.55;
+        color: var(--card-ink);
+      }
+      .r-verdict::before { content: "「"; color: var(--card-gold); }
+      .r-verdict::after { content: "」"; color: var(--card-gold); }
+      .r-desc { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--card-soft); }
+      .radar-wrap { margin: 20px auto 0; max-width: 300px; }
+      .radar-wrap svg { width: 100%; height: auto; display: block; }
+      .r-rows { margin-top: 22px; border-top: 1px dashed rgba(217, 180, 92, .4); padding-top: 18px; display: grid; gap: 13px; }
+      .r-row { display: flex; gap: 12px; font-size: 14.5px; }
+      .r-row dt {
+        flex: none; width: 74px; color: var(--card-gold);
+        font-weight: 700; letter-spacing: .08em; margin: 0;
+      }
+      .r-row dd { margin: 0; color: var(--card-ink); line-height: 1.6; }
+      .r-foot {
+        margin: 22px 0 0; text-align: center;
+        font-size: 12px; letter-spacing: .3em; color: var(--card-soft);
+      }
+      .result-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .shot-hint { text-align: center; font-size: 13px; color: var(--ink-faint); margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 首页 -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-seal" id="hero-seal">测</div>
+          <p class="over serif" id="hero-over"></p>
+          <h1 class="serif" id="hero-title"></h1>
+          <p class="hero-sub" id="hero-sub"></p>
+        </div>
+        <p class="intro" id="intro"></p>
+        <div class="meta-row" id="meta-row"></div>
+        <button class="btn btn-gold serif" id="btn-start" type="button"></button>
+        <p class="hint" id="hint"></p>
+
+        <div class="section-head">
+          <h2 class="serif" id="atlas-title"></h2>
+          <p id="atlas-sub"></p>
+        </div>
+        <div class="atlas" id="atlas"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-top">
+          <div class="progress-meta">
+            <span id="quiz-note">凭感觉选，别回头改</span>
+            <span><span class="now" id="q-now">1</span> / 12</span>
+          </div>
+          <div class="bar"><i id="bar-fill"></i></div>
+          <p class="q-num serif" id="q-num">第 一 题</p>
+          <h2 class="q-text serif" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="quiz-nav">
+            <button class="back-btn" id="btn-back" type="button">← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 揭晓中 -->
+      <section class="view" id="view-reveal">
+        <div class="reveal">
+          <div class="moon" aria-hidden="true"></div>
+          <h2 class="serif" id="reveal-title"></h2>
+          <p id="reveal-sub"></p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" id="view-result">
+        <div class="result-wrap">
+          <p class="result-label" id="result-label"></p>
+          <article class="result-card" id="result-card"></article>
+          <div class="result-actions">
+            <button class="btn btn-gold serif" id="btn-again" type="button">再 测 一 次</button>
+            <button class="btn btn-ghost" id="btn-home" type="button">看看其他结果</button>
+          </div>
+          <p class="shot-hint" id="shot-hint"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============================================================
+         只改这一段：CONFIG / RESULTS / QUESTIONS
+         下面的引擎代码不要改。
+         占位符填完要全部替换掉，一个都不能留。
+         ============================================================ */
+
+      var CONFIG = {
+        title: "恋爱脑浓度测试",
+        heroSeal: "脑",
+        over: "恋爱脑浓度检测所",
+        heroSub: "测测你脑子里到底装了多少爱情",
+        intro: "12 道题，一分钟测完，看看你恋爱脑到什么程度了。<br>别装，凭第一感觉选，选完别后悔。<br><b>测完发给对象看看，看他敢不敢笑你。</b>",
+        meta: ["12 道题，一分钟测完", "凭感觉选，选错不退", "4 种结果"],
+        startBtn: "测测我的恋爱脑浓度",
+        hint: "测完别 emo，恋爱脑也不是什么大病",
+        atlasTitle: "恋爱脑浓度图鉴",
+        atlasSub: "4 种结果，先偷看一眼",
+        quizNote: "凭感觉选，别回头改",
+        revealTitle: "正在翻你的恋爱脑档案",
+        revealSub: "别紧张，顶多就是脑子进了点水",
+        resultLabel: "你 的 结 果 是",
+        shotHint: "截图存好，发给朋友对一对。",
+        /* 计分模式：points，每个选项带 p（0-3 分），总分按 levels 的区间取结果，百分比 = 总分/36。 */
+        mode: "points",
+        order: ["qingxing", "qingdu", "zhongdu", "wanqi"],
+        bands: [],
+        levels: [
+          { min: 0, max: 9, key: "qingxing" },
+          { min: 10, max: 18, key: "qingdu" },
+          { min: 19, max: 27, key: "zhongdu" },
+          { min: 28, max: 36, key: "wanqi" }
+        ],
+        /* 首页图鉴：每种结果一张小卡，seal 一个字，name 结果名，tagline 一句话。 */
+        atlas: [
+          { seal: "清", name: "清醒", tagline: "爱情只是生活的调料，不是主食" },
+          { seal: "轻", name: "轻度恋爱脑", tagline: "偶尔上头，但还能拽回来" },
+          { seal: "重", name: "重度恋爱脑", tagline: "对象一句话，你能脑补一整集" },
+          { seal: "晚", name: "晚期恋爱脑", tagline: "脑子里除了爱情，啥也没剩了" }
+        ]
+      };
+
+      /* 结果数据。每个结果必须有：seal / name / sub / verdict / desc / rows（正好 4 行，每行 [标签，内容]）。
+         可选：stats（数组，如 [{k:"稀有度", v:"仅2.8%的人"}]，显示为金色小标签）、
+               radar（{labels:[...], values:[...]}，0-100 的分，画雷达图；labels 和 values 个数一致）、
+               big（大数字，如 "87%"，显示在名字下面）、level（等级徽章文字，如 "重度恋爱脑"）。 */
+      var RESULTS = {
+        qingxing: {
+          seal: "清", name: "清醒", sub: "脑子在线，爱情靠边站",
+          level: "清醒",
+          stats: [{ k: "浓度区间", v: "0–9 分" }],
+          verdict: "你不是不爱，你只是爱得有分寸",
+          desc: "对象已读不回，你能该干嘛干嘛，吵架了先吃饭，饿着肚子吵不出结果。别人为爱要死要活的时候，你在旁边点奶茶看戏。不是你没心，是你心里门儿清：爱情很重要，但没重要到能把你整个人都搭进去。",
+          rows: [
+            ["你的症状", "对象不回消息，你转头就去追剧了，压根没发现他三小时没回"],
+            ["病因", "脑子太清醒了，恋爱在你这儿只是生活的一部分，不是全部"],
+            ["戒断第一步", "不用戒，你这样挺好，继续保持"],
+            ["戒断第二步", "偶尔也可以让自己上头一回，太清醒了有时候也挺没劲的"]
+          ]
+        },
+        qingdu: {
+          seal: "轻", name: "轻度恋爱脑", sub: "偶尔上头，还能自己刹车",
+          level: "轻度恋爱脑",
+          stats: [{ k: "浓度区间", v: "10–18 分" }],
+          verdict: "你会上头，但上头不过夜",
+          desc: "对象一句晚安能让你傻乐半天，但第二天闹钟一响你照样爬起来上班。会因为他一句话 emo 一晚上，也会在闺蜜一句话里瞬间清醒。恋爱脑刚冒头就被你自己按回去了，属于可控范围。",
+          rows: [
+            ["你的症状", "对象夸你一句，你能高兴一整天；他冷淡一点，你能翻一晚上聊天记录"],
+            ["病因", "心软加上有点缺爱，别人对你好一点你就想掏心掏肺"],
+            ["戒断第一步", "想发小作文的时候先去洗个澡，洗完还想发再发"],
+            ["戒断第二步", "每周留一天给闺蜜和自己，别让对象占满你所有时间"]
+          ]
+        },
+        zhongdu: {
+          seal: "重", name: "重度恋爱脑", sub: "对象就是你的全世界",
+          level: "重度恋爱脑",
+          stats: [{ k: "浓度区间", v: "19–27 分" }],
+          verdict: "你谈恋爱谈的不是对象，是命",
+          desc: "对象说想吃火锅，你能立刻放下手里的活儿去排队；他一个眼神不对，你能琢磨三天三夜。朋友约你你说没空，转头就去接对象下班。你不是不知道这样不对，是你根本停不下来。",
+          rows: [
+            ["你的症状", "手机一震就以为是他，看到是快递短信能失落半天；他的喜好你全记得，自己的生日都快忘了"],
+            ["病因", "把安全感全押在一个人身上了，他一动，你整个世界都跟着晃"],
+            ["戒断第一步", "先把朋友圈三天可见关掉，把你自己的生活重新发回来"],
+            ["戒断第二步", "每天做一件只为自己的事，跑步追剧吃火锅都行，别事事都想着他"]
+          ]
+        },
+        wanqi: {
+          seal: "晚", name: "晚期恋爱脑", sub: "脑子里除了爱情啥也没有",
+          level: "晚期恋爱脑",
+          stats: [{ k: "浓度区间", v: "28–36 分" }],
+          verdict: "你不是在谈恋爱，你是在渡劫",
+          desc: "对象说一句分手你能当场天塌，闺蜜劝你你还嫌她不懂爱情。为了他你能熬夜等消息、改计划、委屈自己，最后还觉得自己挺伟大的。醒醒吧姐妹，他要是真把你当回事，你用不着这么拼。",
+          rows: [
+            ["你的症状", "他回个嗯你能脑补出八百字小作文，他不回消息你能从天亮坐到天黑"],
+            ["病因", "你爱他爱到把自己弄丢了，你的世界只剩他一个人"],
+            ["戒断第一步", "先把聊天记录置顶取消了，把他从你生活 C 位上请下来"],
+            ["戒断第二步", "找闺蜜吃顿好的，把这段日子的委屈全倒出来，倒完就翻篇"]
+          ]
+        }
+      };
+
+      /* 题目：正好 12 道，每道 4 个选项，现代日常说法。
+         count/bands 模式选项带 k；points 模式带 p（0-3）；mbti 模式带 d。 */
+      var QUESTIONS = [
+        { q: "对象给你发了个“嗯”，你第一反应是？", options: [
+          { t: "嗯就嗯呗，他可能在忙", p: 0 },
+          { t: "他是不是心情不好？", p: 1 },
+          { t: "我是不是说错话了，赶紧翻聊天记录", p: 2 },
+          { t: "完了，他肯定不爱我了，要不要现在打电话过去", p: 3 }
+        ]},
+        { q: "他说今晚要加班，不能陪你视频了，你会？", options: [
+          { t: "正好，我自己追剧更爽", p: 0 },
+          { t: "有点失落，但还是说加油，乖乖等他", p: 1 },
+          { t: "一边说没事，一边每隔十分钟看一眼手机", p: 2 },
+          { t: "直接杀到他公司楼下送饭，顺便看看是真加班还是假加班", p: 3 }
+        ]},
+        { q: "你们吵架了，他先挂了电话，你怎么办？", options: [
+          { t: "挂就挂呗，等他气消了再说，我先吃饭", p: 0 },
+          { t: "等半小时，他不打来我就发条消息问问", p: 1 },
+          { t: "马上打回去，没接就一直打，打到他接为止", p: 2 },
+          { t: "连夜写小作文发过去，顺便把他所有社交账号都翻一遍", p: 3 }
+        ]},
+        { q: "他朋友圈发了张和别的女生吃饭的合照，你什么反应？", options: [
+          { t: "吃个饭而已，正常社交", p: 0 },
+          { t: "心里咯噔一下，但还是先问问她是谁", p: 1 },
+          { t: "立刻点开那女生的主页，把她朋友圈翻了个底朝天", p: 2 },
+          { t: "当场截图发给他质问，顺便把那女的微信都扒出来了", p: 3 }
+        ]},
+        { q: "你和闺蜜约好了周末去逛街，他突然说想约你，你会？", options: [
+          { t: "闺蜜先约的，让他改天", p: 0 },
+          { t: "问闺蜜能不能改期，改不了就算了", p: 1 },
+          { t: "跟闺蜜说下次一定，然后去找他", p: 2 },
+          { t: "闺蜜直接放鸽子，衣服都换好就等他来接", p: 3 }
+        ]},
+        { q: "他生日快到了，你准备送什么？", options: [
+          { t: "按预算买个实用的，他喜欢就行", p: 0 },
+          { t: "提前一个月就开始挑，刷了好多攻略", p: 1 },
+          { t: "工资的一半都准备好了，再贵也得拿下", p: 2 },
+          { t: "直接给他报个大礼包，顺便把下个月生活费都搭进去", p: 3 }
+        ]},
+        { q: "他说你今天这身衣服不好看，你会？", options: [
+          { t: "不好看就换一件呗，又不是什么大事", p: 0 },
+          { t: "嘴上说随便，心里还是默默记下了", p: 1 },
+          { t: "当场就 emo 了，觉得自己怎么穿都不好看", p: 2 },
+          { t: "立刻回家换衣服换妆，顺便把衣柜里他不喜欢的全扔了", p: 3 }
+        ]},
+        { q: "你们异地，他说最近很忙，消息回得越来越慢，你怎么办？", options: [
+          { t: "忙就忙呗，我也忙，等他空了再说", p: 0 },
+          { t: "每天固定时间给他发个晚安，不打扰他", p: 1 },
+          { t: "每天查岗三次，行踪得报备，不然睡不着", p: 2 },
+          { t: "直接买票过去找他，顺便看看他到底在忙什么", p: 3 }
+        ]},
+        { q: "你发现他还留着前任送的东西，你会？", options: [
+          { t: "留就留呗，扔不扔是他的事", p: 0 },
+          { t: "心里有点膈应，但没好意思开口", p: 1 },
+          { t: "旁敲侧击暗示他赶紧扔了，留着干嘛", p: 2 },
+          { t: "当场让他扔，不扔就分手，这东西留着就是祸害", p: 3 }
+        ]},
+        { q: "半夜两点你睡不着，满脑子都是他，你会干嘛？", options: [
+          { t: "刷会儿视频，困了就睡", p: 0 },
+          { t: "给他发个晚安就睡了，明天再说", p: 1 },
+          { t: "把你们的聊天记录从头翻到尾，翻到天亮", p: 2 },
+          { t: "直接给他打电话，就想听听他的声音，吵醒他也在所不惜", p: 3 }
+        ]},
+        { q: "你妈说他不靠谱，让你分手，你什么反应？", options: [
+          { t: "听我妈的，靠不靠谱我自己有数", p: 0 },
+          { t: "嘴上应付，心里还是向着他", p: 1 },
+          { t: "跟我妈吵一架，觉得全世界都不懂他", p: 2 },
+          { t: "为了他跟家里冷战，搬出去住也要在一起", p: 3 }
+        ]},
+        { q: "如果他跟你提分手，你第一反应是？", options: [
+          { t: "分就分，下一个更乖", p: 0 },
+          { t: "先问问为什么，能挽回就挽回一下", p: 1 },
+          { t: "求他别走，什么条件都答应", p: 2 },
+          { t: "死活不分手，他去哪儿我跟到哪儿，没他我活不下去", p: 3 }
+        ]}
+      ];
+
+      /* ============================================================
+         引擎代码（不要改）
+         ============================================================ */
+
+      var CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+      var MARKS = ["甲", "乙", "丙", "丁"];
+      var state = { idx: 0, answers: [] };
+
+      function show(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildHome() {
+        document.title = CONFIG.title;
+        document.getElementById("hero-seal").textContent = CONFIG.heroSeal;
+        document.getElementById("hero-over").textContent = CONFIG.over;
+        document.getElementById("hero-title").textContent = CONFIG.title;
+        document.getElementById("hero-sub").textContent = CONFIG.heroSub;
+        document.getElementById("intro").innerHTML = CONFIG.intro;
+        var meta = document.getElementById("meta-row");
+        meta.innerHTML = "";
+        CONFIG.meta.forEach(function (m) {
+          var s = document.createElement("span");
+          s.textContent = m;
+          meta.appendChild(s);
+        });
+        document.getElementById("btn-start").textContent = CONFIG.startBtn;
+        document.getElementById("hint").textContent = CONFIG.hint;
+        document.getElementById("atlas-title").textContent = CONFIG.atlasTitle;
+        document.getElementById("atlas-sub").textContent = CONFIG.atlasSub;
+        document.getElementById("quiz-note").textContent = CONFIG.quizNote;
+        document.getElementById("reveal-title").innerHTML = CONFIG.revealTitle + '<span class="dots"></span>';
+        document.getElementById("reveal-sub").textContent = CONFIG.revealSub;
+        document.getElementById("result-label").textContent = CONFIG.resultLabel;
+        document.getElementById("shot-hint").textContent = CONFIG.shotHint;
+        var box = document.getElementById("atlas");
+        box.innerHTML = "";
+        CONFIG.atlas.forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "atlas-card";
+          card.innerHTML = '<span class="seal">' + esc(a.seal) + '</span>' +
+            '<h3 class="serif">' + esc(a.name) + '</h3><p>' + esc(a.tagline) + '</p>';
+          box.appendChild(card);
+        });
+      }
+
+      function renderQuestion() {
+        var item = QUESTIONS[state.idx];
+        document.getElementById("q-now").textContent = state.idx + 1;
+        document.getElementById("bar-fill").style.width = ((state.idx) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "第 " + CN_NUM[state.idx] + " 题";
+        document.getElementById("q-text").textContent = item.q;
+        document.getElementById("btn-back").style.visibility = state.idx === 0 ? "hidden" : "visible";
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="mark">' + MARKS[i] + '</span><span>' + esc(opt.t) + '</span>';
+          b.addEventListener("click", function () { pick(b, opt); });
+          box.appendChild(b);
+        });
+      }
+
+      function pick(btn, opt) {
+        btn.classList.add("picked");
+        state.answers[state.idx] = opt;
+        document.getElementById("bar-fill").style.width = ((state.idx + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          if (state.idx < QUESTIONS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            finish();
+          }
+        }, 240);
+      }
+
+      function computeKey() {
+        var mode = CONFIG.mode;
+        if (mode === "bands") {
+          var jie = 0;
+          state.answers.forEach(function (o) { if (o.k === "jie") jie++; });
+          for (var i = 0; i < CONFIG.bands.length; i++) {
+            var b = CONFIG.bands[i];
+            if (jie >= b.min && jie <= b.max) return b.key;
+          }
+          return CONFIG.bands[CONFIG.bands.length - 1].key;
+        }
+        if (mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          for (var j = 0; j < CONFIG.levels.length; j++) {
+            var lv = CONFIG.levels[j];
+            if (total >= lv.min && total <= lv.max) return lv.key;
+          }
+          return CONFIG.levels[CONFIG.levels.length - 1].key;
+        }
+        if (mode === "mbti") {
+          var c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+          state.answers.forEach(function (o) { if (c[o.d] !== undefined) c[o.d]++; });
+          return (c.E >= c.I ? "E" : "I") + (c.S >= c.N ? "S" : "N") +
+                 (c.T >= c.F ? "T" : "F") + (c.J >= c.P ? "J" : "P");
+        }
+        var scores = {};
+        CONFIG.order.forEach(function (k) { scores[k] = 0; });
+        state.answers.forEach(function (o) { if (scores[o.k] !== undefined) scores[o.k]++; });
+        var best = CONFIG.order[0], bestScore = -1;
+        CONFIG.order.forEach(function (k) {
+          if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+        });
+        return best;
+      }
+
+      function radarSvg(radar) {
+        var n = radar.labels.length;
+        var cx = 150, cy = 150, R = 102;
+        function pt(i, r) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+        }
+        function poly(r) {
+          var s = [];
+          for (var i = 0; i < n; i++) { var p = pt(i, r); s.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+          return s.join(" ");
+        }
+        var g = '<polygon points="' + poly(R) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.66) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.33) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>';
+        var axes = "";
+        for (var i = 0; i < n; i++) {
+          var p = pt(i, R);
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(217,180,92,.18)" stroke-width="1"/>';
+        }
+        var vals = "";
+        for (var j = 0; j < n; j++) {
+          var v = radar.values[j];
+          var p2 = pt(j, R * Math.max(0, Math.min(100, v)) / 100);
+          vals += p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
+        }
+        var labels = "";
+        for (var k = 0; k < n; k++) {
+          var lp = pt(k, R + 22);
+          labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" fill="#b9bcda" font-size="12.5" text-anchor="middle">' + esc(radar.labels[k]) + "</text>";
+        }
+        return '<div class="radar-wrap"><svg viewBox="0 0 300 300" role="img" aria-label="雷达图">' +
+          g + axes +
+          '<polygon points="' + vals.trim() + '" fill="rgba(217,180,92,.35)" stroke="#d9b45c" stroke-width="2"/>' +
+          labels + "</svg></div>";
+      }
+
+      function renderResult(key) {
+        var a = RESULTS[key];
+        var html = '<span class="seal">' + esc(a.seal) + "</span>" +
+          '<h2 class="r-name serif">' + esc(a.name) + "</h2>" +
+          '<p class="r-era serif">' + esc(a.sub) + "</p>";
+        if (a.big) html += '<p class="r-big serif">' + esc(a.big) + "</p>";
+        if (a.level) html += '<div><span class="r-level">' + esc(a.level) + "</span></div>";
+        if (a.stats && a.stats.length) {
+          html += '<div class="r-stats">' + a.stats.map(function (s) {
+            return '<span class="r-stat">' + esc(s.k) + " <b>" + esc(s.v) + "</b></span>";
+          }).join("") + "</div>";
+        }
+        html += '<p class="r-verdict serif">' + esc(a.verdict) + "</p>" +
+          '<p class="r-desc">' + esc(a.desc) + "</p>";
+        if (a.radar) html += radarSvg(a.radar);
+        html += '<dl class="r-rows" style="margin:22px 0 0;">' + a.rows.map(function (r) {
+          return '<div class="r-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("") + "</dl>" +
+          '<p class="r-foot serif">纯 属 娱 乐 · 准 不 准 你 自 己 心 里 有 数</p>';
+        document.getElementById("result-card").innerHTML = html;
+        show("view-result");
+      }
+
+      function finish() {
+        show("view-reveal");
+        var key = computeKey();
+        var pct = null;
+        if (CONFIG.mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          pct = Math.round(total / 36 * 100);
+        }
+        setTimeout(function () {
+          if (pct !== null && RESULTS[key] && RESULTS[key].big === undefined) {
+            RESULTS[key].big = pct + "%";
+          }
+          renderResult(key);
+        }, 1600);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-home").addEventListener("click", function () {
+        show("view-home");
+      });
+
+      buildHome();
+    </script>
+  </body>
+</html>

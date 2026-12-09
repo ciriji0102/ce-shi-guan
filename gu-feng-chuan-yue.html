@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测试馆</title>
+    <!-- 注意：本文件不引用任何外部字体、CDN、图片，纯离线可打开。 -->
+    <style>
+      :root {
+        --bg: #eceef7;
+        --bg-deep: #dfe3f2;
+        --surface: #f7f8fd;
+        --surface-2: #ffffff;
+        --ink: #1d2140;
+        --ink-soft: #4a4f75;
+        --ink-faint: #7a7fa3;
+        --gold: #a07d2c;
+        --gold-bright: #c39a3a;
+        --line: #c9cde4;
+        --seal: #b3372c;
+        --card-bg: #171b38;
+        --card-bg-2: #1f2447;
+        --card-ink: #ece7d8;
+        --card-soft: #b9bcda;
+        --card-gold: #d9b45c;
+        --shadow: 0 10px 30px rgba(29, 33, 64, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10122a;
+          --bg-deep: #0b0d20;
+          --surface: #191c38;
+          --surface-2: #1e2247;
+          --ink: #e9e7f5;
+          --ink-soft: #b6b8d6;
+          --ink-faint: #8487ad;
+          --gold: #d9b45c;
+          --gold-bright: #e8c877;
+          --line: #333763;
+          --seal: #c8453a;
+          --card-bg: #1a1e40;
+          --card-bg-2: #232850;
+          --card-ink: #f2ecd9;
+          --card-soft: #c2c4e0;
+          --card-gold: #e3c169;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+      }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 0 18px 48px; }
+      .view { display: none; }
+      .view.active { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .view.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero {
+        margin: 0 -18px;
+        padding: 46px 20px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, #232850, #171b38 72%);
+        border-radius: 0 0 26px 26px;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; width: 360px; height: 360px;
+        left: 50%; top: -200px; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(217, 180, 92, .4), transparent 70%);
+        border-radius: 50%;
+      }
+      .hero::after {
+        content: "测";
+        position: absolute; right: -14px; bottom: -58px;
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 190px; font-weight: 900; line-height: 1;
+        color: rgba(217, 180, 92, .07);
+        pointer-events: none;
+      }
+      .hero-seal {
+        position: relative; z-index: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 9px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 25px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+        margin-bottom: 14px;
+      }
+      .hero .over {
+        position: relative; z-index: 1;
+        font-size: 13px; letter-spacing: .5em; text-indent: .5em;
+        color: var(--card-gold); font-weight: 700; margin: 0 0 6px;
+      }
+      .hero h1 {
+        position: relative; z-index: 1;
+        margin: 0;
+        font-size: clamp(40px, 11vw, 56px);
+        font-weight: 900; letter-spacing: .08em;
+        color: #f2ecd9;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      .hero-sub {
+        position: relative; z-index: 1;
+        margin: 12px 0 0; font-size: 14.5px; color: #c2c4e0;
+      }
+      .intro {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        margin: 20px 6px 0;
+      }
+      .intro b { color: var(--ink); }
+      .meta-row {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+        margin: 16px 0 22px;
+      }
+      .meta-row span {
+        font-size: 12.5px; color: var(--ink-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .btn {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px; font-weight: 700; letter-spacing: .12em;
+        font-family: inherit;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #fff8e7;
+        box-shadow: 0 8px 22px rgba(160, 125, 44, .35);
+        text-shadow: 0 1px 2px rgba(90, 64, 0, .35);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: none;
+        font-size: 15px; letter-spacing: .06em;
+      }
+      .hint { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 0; }
+
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 38px 2px 14px;
+      }
+      .section-head h2 {
+        margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .06em;
+      }
+      .section-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+      .atlas {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      @media (min-width: 560px) { .atlas { grid-template-columns: 1fr 1fr 1fr; } }
+      .atlas-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      .atlas-card h3 { margin: 8px 0 4px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em; }
+      .atlas-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .seal {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 7px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 19px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+      }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { padding-top: 26px; }
+      .progress-meta {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--ink-faint); margin-bottom: 8px;
+      }
+      .progress-meta .now { color: var(--gold); font-weight: 700; font-size: 15px; }
+      .bar {
+        height: 6px; border-radius: 999px;
+        background: var(--line); overflow: hidden;
+      }
+      .bar i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+        border-radius: 999px;
+        transition: width .35s ease;
+      }
+      .q-num {
+        margin: 30px 0 2px; font-size: 13px; letter-spacing: .35em;
+        color: var(--gold); font-weight: 700;
+      }
+      .q-text {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.45; letter-spacing: .02em;
+      }
+      .options { display: grid; gap: 12px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; text-align: left;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 16px;
+        font-size: 16px; font-family: inherit; color: var(--ink);
+        cursor: pointer; min-height: 56px;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(.99); }
+      .opt .mark {
+        flex: none;
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
+        font-family: "Songti SC", serif;
+      }
+      .opt.picked {
+        border-color: var(--gold);
+        background: #f6ecd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        .opt.picked { background: #2c2f5e; }
+      }
+      .opt.picked .mark { background: var(--gold); color: #fff8e7; }
+      .quiz-nav { margin-top: 22px; }
+      .back-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-faint); font-size: 14px; font-family: inherit;
+        padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- 揭晓中 ---------- */
+      .reveal { text-align: center; padding: 90px 10px 60px; }
+      .moon {
+        width: 74px; height: 74px; margin: 0 auto 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #f6e2a0, #d9b45c 62%, #b98f34);
+        box-shadow: 0 0 44px rgba(217, 180, 92, .55);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.07); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .moon { animation: none; } }
+      .reveal h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: .1em; }
+      .reveal p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "。"; } 50% { content: "。。"; } 75% { content: "。。。"; } }
+
+      /* ---------- 结果 ---------- */
+      .result-wrap { padding-top: 26px; }
+      .result-label { text-align: center; font-size: 13px; letter-spacing: .45em; text-indent: .45em; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+      .result-card {
+        background: linear-gradient(160deg, var(--card-bg-2), var(--card-bg));
+        color: var(--card-ink);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        position: relative;
+        box-shadow: 0 18px 44px rgba(10, 12, 32, .35);
+        overflow: hidden;
+      }
+      .result-card::before {
+        content: ""; position: absolute; inset: 9px;
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 13px; pointer-events: none;
+      }
+      .result-card .seal { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; font-size: 24px; }
+      .r-name {
+        margin: 0; font-size: clamp(34px, 10vw, 48px);
+        font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+        color: var(--card-ink);
+        padding-right: 52px;
+      }
+      .r-era { margin: 8px 0 0; font-size: 14px; color: var(--card-gold); letter-spacing: .14em; }
+      .r-big {
+        margin: 18px 0 0;
+        font-size: clamp(58px, 16vw, 78px); font-weight: 900; line-height: 1;
+        color: var(--card-gold);
+      }
+      .r-big small { font-size: 30px; }
+      .r-level {
+        display: inline-block; margin: 12px 0 0;
+        border: 1px solid rgba(217, 180, 92, .55); border-radius: 999px;
+        padding: 4px 14px; font-size: 14px; font-weight: 700;
+        color: var(--card-gold); letter-spacing: .08em;
+      }
+      .r-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+      .r-stat {
+        border: 1px solid rgba(217, 180, 92, .45); border-radius: 999px;
+        padding: 5px 12px; font-size: 13px; color: var(--card-gold);
+      }
+      .r-stat b { color: var(--card-ink); font-weight: 700; }
+      .r-verdict {
+        margin: 20px 0 0; font-size: 18.5px; font-weight: 700; line-height: 1.55;
+        color: var(--card-ink);
+      }
+      .r-verdict::before { content: "「"; color: var(--card-gold); }
+      .r-verdict::after { content: "」"; color: var(--card-gold); }
+      .r-desc { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--card-soft); }
+      .radar-wrap { margin: 20px auto 0; max-width: 300px; }
+      .radar-wrap svg { width: 100%; height: auto; display: block; }
+      .r-rows { margin-top: 22px; border-top: 1px dashed rgba(217, 180, 92, .4); padding-top: 18px; display: grid; gap: 13px; }
+      .r-row { display: flex; gap: 12px; font-size: 14.5px; }
+      .r-row dt {
+        flex: none; width: 74px; color: var(--card-gold);
+        font-weight: 700; letter-spacing: .08em; margin: 0;
+      }
+      .r-row dd { margin: 0; color: var(--card-ink); line-height: 1.6; }
+      .r-foot {
+        margin: 22px 0 0; text-align: center;
+        font-size: 12px; letter-spacing: .3em; color: var(--card-soft);
+      }
+      .result-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .shot-hint { text-align: center; font-size: 13px; color: var(--ink-faint); margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 首页 -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-seal" id="hero-seal">测</div>
+          <p class="over serif" id="hero-over"></p>
+          <h1 class="serif" id="hero-title"></h1>
+          <p class="hero-sub" id="hero-sub"></p>
+        </div>
+        <p class="intro" id="intro"></p>
+        <div class="meta-row" id="meta-row"></div>
+        <button class="btn btn-gold serif" id="btn-start" type="button"></button>
+        <p class="hint" id="hint"></p>
+
+        <div class="section-head">
+          <h2 class="serif" id="atlas-title"></h2>
+          <p id="atlas-sub"></p>
+        </div>
+        <div class="atlas" id="atlas"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-top">
+          <div class="progress-meta">
+            <span id="quiz-note">凭感觉选，别回头改</span>
+            <span><span class="now" id="q-now">1</span> / 12</span>
+          </div>
+          <div class="bar"><i id="bar-fill"></i></div>
+          <p class="q-num serif" id="q-num">第 一 题</p>
+          <h2 class="q-text serif" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="quiz-nav">
+            <button class="back-btn" id="btn-back" type="button">← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 揭晓中 -->
+      <section class="view" id="view-reveal">
+        <div class="reveal">
+          <div class="moon" aria-hidden="true"></div>
+          <h2 class="serif" id="reveal-title"></h2>
+          <p id="reveal-sub"></p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" id="view-result">
+        <div class="result-wrap">
+          <p class="result-label" id="result-label"></p>
+          <article class="result-card" id="result-card"></article>
+          <div class="result-actions">
+            <button class="btn btn-gold serif" id="btn-again" type="button">再 测 一 次</button>
+            <button class="btn btn-ghost" id="btn-home" type="button">看看其他结果</button>
+          </div>
+          <p class="shot-hint" id="shot-hint"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============================================================
+         只改这一段：CONFIG / RESULTS / QUESTIONS
+         下面的引擎代码不要改。
+         占位符填完要全部替换掉，一个都不能留。
+         ============================================================ */
+
+      var CONFIG = {
+        title: "古风穿越模拟器",
+        heroSeal: "穿",
+        over: "一睁眼，古代生存实测",
+        heroSub: "别做梦了，先看看你穿过去能活几天",
+        intro: "一觉醒来你在古代，没手机没外卖没空调。<br>12 道题测测你穿过去是当大小姐还是打杂丫鬟。<br><b>先说好，测出来别哭。</b>",
+        meta: ["12 道题，一分钟测完", "凭感觉选，选错不退", "6 种穿越身份"],
+        startBtn: "穿过去看看",
+        hint: "测完记得截图，发群里对对",
+        atlasTitle: "穿越身份图鉴",
+        atlasSub: "6 种身份，先偷看一眼",
+        quizNote: "凭感觉选，别回头改",
+        revealTitle: "正在把你扔回古代",
+        revealSub: "别急，正在给你安排身份呢",
+        resultLabel: "你 的 结 果 是",
+        shotHint: "截图存好，发给朋友对一对。",
+        mode: "count",
+        order: ["qianjin", "yahuan", "guiren", "xiake", "huashi", "fushang"],
+        bands: [],
+        levels: [],
+        atlas: [
+          { seal: "千", name: "御史千金", tagline: "生下来就在罗马，就是规矩多得要命" },
+          { seal: "丫", name: "粗使丫鬟", tagline: "开局地狱难度，但命硬得很" },
+          { seal: "贵", name: "深宫贵人", tagline: "美貌是入场券，脑子才是保命符" },
+          { seal: "侠", name: "江湖侠客", tagline: "自由是真自由，饿肚子也是真饿肚子" },
+          { seal: "画", name: "皇家画师", tagline: "靠一支笔吃饭，谁都得敬你三分" },
+          { seal: "商", name: "富商巨贾", tagline: "有钱能使鬼推磨，你就是那个有钱的" }
+        ]
+      };
+
+      /* 结果数据。每个结果必须有：seal / name / sub / verdict / desc / rows（正好 4 行，每行 [标签，内容]）。
+         可选：stats（数组，如 [{k:"稀有度", v:"仅2.8%的人"}]，显示为金色小标签）、
+               radar（{labels:[...], values:[...]}，0-100 的分，画雷达图；labels 和 values 个数一致）、
+               big（大数字，如 "87%"，显示在名字下面）、level（等级徽章文字，如 "重度恋爱脑"）。 */
+      var RESULTS = {
+        qianjin: {
+          seal: "千", name: "御史千金", sub: "御史府上的掌上明珠",
+          verdict: "生下来就在罗马，但规矩也多得要命",
+          desc: "你一睁眼躺在雕花大床上，丫鬟排队给你端洗脸水、挑衣服，吃的穿的都是府里最好的。可惜出门得报备，笑不能露齿，走路不能太快，大小姐的日子看着风光，规矩能把人憋疯。",
+          stats: [{k: "穿越存活率", v: "88%"}],
+          rows: [
+            ["穿过去第一天", "醒来发现自己是御史千金，丫鬟给你梳了半个时辰的头，你脖子都酸了"],
+            ["你的保命技能", "会来事儿，见人说人话，爹是御史，没人敢明着欺负你"],
+            ["混得怎么样", "吃穿不愁，出门有马车，就是想偷溜出去玩比登天还难"],
+            ["你的贵人", "你爹，御史大人，朝堂上敢弹劾人，家里护你跟护眼珠子似的"]
+          ]
+        },
+        yahuan: {
+          seal: "丫", name: "粗使丫鬟", sub: "府里干活最麻利的那个",
+          verdict: "开局地狱难度，但你命硬得很",
+          desc: "你穿过去第一天就得干活，劈柴挑水扫院子，没人管你累不累。好在你手脚麻利、嘴又甜，干活快还不惹事，管事妈妈都夸你。日子苦是苦，但你攒着月钱偷学绣活，盘算着给自己赎身。",
+          stats: [{k: "穿越存活率", v: "76%"}],
+          rows: [
+            ["穿过去第一天", "天没亮就被叫起来，劈柴挑水扫院子，手上起了泡还得接着干"],
+            ["你的保命技能", "手脚麻利眼力见好，活干得快，嘴还甜，管事妈妈都夸你"],
+            ["混得怎么样", "累是真累，但攒下月钱，还偷学了点绣活，以后能给自己赎身"],
+            ["你的贵人", "厨房的张妈妈，偷偷给你留饭，还教你手艺"]
+          ]
+        },
+        guiren: {
+          seal: "贵", name: "深宫贵人", sub: "深宫里最会来事儿的那个",
+          verdict: "美貌是入场券，脑子才是保命符",
+          desc: "你一睁眼就在宫里，嬷嬷教你走路不能出声、笑不能露齿，你当场就想回现代。好在你会打扮会说话，知道什么时候该争、什么时候该装傻，一路混到了贵人位份，吃穿用度都上去了，就是天天得防着别人给你下绊子。",
+          stats: [{k: "穿越存活率", v: "71%"}],
+          rows: [
+            ["穿过去第一天", "一睁眼在宫里，嬷嬷教你走路不能出声、笑不能露齿，你当场就想回现代"],
+            ["你的保命技能", "会打扮会说话，知道什么时候该争、什么时候该装傻"],
+            ["混得怎么样", "混到贵人位份，吃穿用度都上去了，就是天天得防着别人给你下绊子"],
+            ["你的贵人", "皇后娘娘身边的老嬷嬷，提点了你一句，少走了三年弯路"]
+          ]
+        },
+        xiake: {
+          seal: "侠", name: "江湖侠客", sub: "一剑走江湖，走到哪吃到哪",
+          verdict: "自由是真自由，饿肚子也是真饿肚子",
+          desc: "你醒来在破庙里，身上就一把剑和两个铜板，肚子叫得比打雷还响。好在你能打能跑还会点轻功，帮人押镖、打抱不平，江湖上慢慢混出点小名气。就是没个固定住处，今天睡客栈，明天睡破庙。",
+          stats: [{k: "穿越存活率", v: "82%"}],
+          rows: [
+            ["穿过去第一天", "醒来在破庙里，身上就一把剑和两个铜板，肚子叫得比打雷还响"],
+            ["你的保命技能", "能打能跑还会点轻功，打不过就跑，跑不过就认怂"],
+            ["混得怎么样", "帮人押镖、打抱不平，江湖上混出点小名气，就是没个固定住处"],
+            ["你的贵人", "路边救下的老镖头，教你武功还给你介绍了第一单生意"]
+          ]
+        },
+        huashi: {
+          seal: "画", name: "皇家画师", sub: "御用画师，靠一支笔吃饭",
+          verdict: "手艺就是你的铁饭碗，谁都得敬你三分",
+          desc: "你一睁眼在画院，师傅让你先磨三个时辰的墨，手都磨酸了才让动笔。好在你画得一手好画，山水人物都拿得出手，皇上看了都点头，最后混成御用画师，专门给贵人画像，赏赐拿到手软，就是赶工的时候得熬大夜。",
+          stats: [{k: "穿越存活率", v: "90%"}],
+          rows: [
+            ["穿过去第一天", "一睁眼在画院，师傅让你先磨三个时辰的墨，手都磨酸了才让动笔"],
+            ["你的保命技能", "画得一手好画，山水人物都拿得出手，皇上看了都点头"],
+            ["混得怎么样", "混成御用画师，专门给贵人画像，赏赐拿到手软，就是赶工得熬大夜"],
+            ["你的贵人", "画院的老师傅，看你有天赋，手把手教你，还把你举荐给了皇上"]
+          ]
+        },
+        fushang: {
+          seal: "商", name: "富商巨贾", sub: "钱袋子比谁都鼓的那个",
+          verdict: "有钱能使鬼推磨，你就是那个有钱的",
+          desc: "你醒来在自家商铺后院，账本堆得比人还高，伙计等着你发话。你会算账会砍价会看人，眼光毒、下手快，生意场上没吃过亏，铺子开了一家又一家，京城首富榜上有名，就是天天有人想找你借钱。",
+          stats: [{k: "穿越存活率", v: "93%"}],
+          rows: [
+            ["穿过去第一天", "醒来在自家商铺后院，账本堆得比人还高，伙计等着你发话"],
+            ["你的保命技能", "会算账会砍价会看人，眼光毒，下手快，生意场上没吃过亏"],
+            ["混得怎么样", "铺子开了一家又一家，京城首富榜上有名，就是天天有人想找你借钱"],
+            ["你的贵人", "一起跑商的老掌柜，教你门路，还把压箱底的客源介绍给了你"]
+          ]
+        }
+      };
+
+      /* 题目：正好 12 道，每道 4 个选项，现代日常说法。
+         count/bands 模式选项带 k；points 模式带 p（0-3）；mbti 模式带 d。 */
+      var QUESTIONS = [
+        { q: "早上闹钟响了，你第一反应是？", options: [
+          { t: "先敷个面膜，慢悠悠起床，反正有人伺候", k: "qianjin" },
+          { t: "猛地弹起来，生怕迟到被扣工钱", k: "yahuan" },
+          { t: "照镜子看气色，今天得美美的不能输", k: "guiren" },
+          { t: "直接翻身下床，出门跑两圈活动筋骨", k: "xiake" }
+        ]},
+        { q: "和朋友出去玩，你最爱干嘛？", options: [
+          { t: "找个好看的馆子拍照，朋友圈必须赢", k: "guiren" },
+          { t: "说走就走，爬山骑行，累了才爽", k: "xiake" },
+          { t: "随身带速写本，看到好看的就画下来", k: "huashi" },
+          { t: "先查哪家店能团购，顺便看看能不能谈个合作", k: "fushang" }
+        ]},
+        { q: "你手机里最多的是什么？", options: [
+          { t: "随手拍的风景和画稿，存了几千张", k: "huashi" },
+          { t: "各种群聊和账单截图，钱的事不能糊涂", k: "fushang" },
+          { t: "自拍和新衣服，衣柜永远少一件", k: "qianjin" },
+          { t: "备忘录全是待办，干完一项划一项", k: "yahuan" }
+        ]},
+        { q: "老板突然让你加班，你心里想的是？", options: [
+          { t: "行吧行吧，干完再说，抱怨也没用", k: "yahuan" },
+          { t: "凭什么？我今天这身打扮是白搭了吗", k: "guiren" },
+          { t: "加就加，大不了辞职，江湖这么大", k: "xiake" },
+          { t: "先把手头这幅画完，灵感不能断", k: "huashi" }
+        ]},
+        { q: "你最拿手的一件事是？", options: [
+          { t: "运动，体力活我全包", k: "xiake" },
+          { t: "画画写字，别人夸我有天赋", k: "huashi" },
+          { t: "算账砍价，买东西从不吃亏", k: "fushang" },
+          { t: "社交场合镇场子，气场这块拿捏住了", k: "qianjin" }
+        ]},
+        { q: "发工资那天，你第一件事干嘛？", options: [
+          { t: "先存起来，再盘算下个月怎么钱生钱", k: "fushang" },
+          { t: "奖励自己，买那个看了很久的包", k: "qianjin" },
+          { t: "给家里转一半，剩下的省着花", k: "yahuan" },
+          { t: "约闺蜜吃顿好的，顺便打听点八卦", k: "guiren" }
+        ]},
+        { q: "你在群里一般是什么角色？", options: [
+          { t: "话题中心，大家都等着我发言", k: "qianjin" },
+          { t: "默默干活的那个，红包抢得最快", k: "yahuan" },
+          { t: "专门发美照，顺便阴阳怪气两句", k: "guiren" },
+          { t: "组织者，周末去哪玩我说了算", k: "xiake" }
+        ]},
+        { q: "追剧追到虐心的剧情，你会？", options: [
+          { t: "代入女主角，哭完还要发小作文", k: "guiren" },
+          { t: "直接快进，打戏才是重点", k: "xiake" },
+          { t: "暂停截图，这构图绝了得记下来", k: "huashi" },
+          { t: "一边看一边算，这剧要是投资能赚多少", k: "fushang" }
+        ]},
+        { q: "你最受不了别人怎么样？", options: [
+          { t: "乱动我的东西，画笔摆乱了会炸毛", k: "huashi" },
+          { t: "欠钱不还，亲兄弟也得明算账", k: "fushang" },
+          { t: "当众让我下不来台，这事没完", k: "qianjin" },
+          { t: "明明是我的活，凭什么推给我还装没事", k: "yahuan" }
+        ]},
+        { q: "周末没人约你，你会干嘛？", options: [
+          { t: "终于能歇口气，躺平补觉最重要", k: "yahuan" },
+          { t: "自己打扮漂漂亮亮出门逛街，一个人也要精致", k: "guiren" },
+          { t: "背包就走，附近找个地方透透气", k: "xiake" },
+          { t: "在家画画写字，一待就是一下午", k: "huashi" }
+        ]},
+        { q: "如果让你选个副业，你选？", options: [
+          { t: "当教练或者领队，带人玩户外", k: "xiake" },
+          { t: "接画稿，画头像画壁画都行", k: "huashi" },
+          { t: "开个小店，卖点啥都行，先赚起来", k: "fushang" },
+          { t: "做穿搭博主，靠脸吃饭也不是不行", k: "qianjin" }
+        ]},
+        { q: "别人夸你，你最爱听哪句？", options: [
+          { t: "你也太会赚钱了吧，教教我", k: "fushang" },
+          { t: "你气质真好，一看就是大小姐", k: "qianjin" },
+          { t: "有你在真踏实，啥事交给你都放心", k: "yahuan" },
+          { t: "你今天也太美了，艳压全场", k: "guiren" }
+        ]}
+      ];
+
+      /* ============================================================
+         引擎代码（不要改）
+         ============================================================ */
+
+      var CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+      var MARKS = ["甲", "乙", "丙", "丁"];
+      var state = { idx: 0, answers: [] };
+
+      function show(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildHome() {
+        document.title = CONFIG.title;
+        document.getElementById("hero-seal").textContent = CONFIG.heroSeal;
+        document.getElementById("hero-over").textContent = CONFIG.over;
+        document.getElementById("hero-title").textContent = CONFIG.title;
+        document.getElementById("hero-sub").textContent = CONFIG.heroSub;
+        document.getElementById("intro").innerHTML = CONFIG.intro;
+        var meta = document.getElementById("meta-row");
+        meta.innerHTML = "";
+        CONFIG.meta.forEach(function (m) {
+          var s = document.createElement("span");
+          s.textContent = m;
+          meta.appendChild(s);
+        });
+        document.getElementById("btn-start").textContent = CONFIG.startBtn;
+        document.getElementById("hint").textContent = CONFIG.hint;
+        document.getElementById("atlas-title").textContent = CONFIG.atlasTitle;
+        document.getElementById("atlas-sub").textContent = CONFIG.atlasSub;
+        document.getElementById("quiz-note").textContent = CONFIG.quizNote;
+        document.getElementById("reveal-title").innerHTML = CONFIG.revealTitle + '<span class="dots"></span>';
+        document.getElementById("reveal-sub").textContent = CONFIG.revealSub;
+        document.getElementById("result-label").textContent = CONFIG.resultLabel;
+        document.getElementById("shot-hint").textContent = CONFIG.shotHint;
+        var box = document.getElementById("atlas");
+        box.innerHTML = "";
+        CONFIG.atlas.forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "atlas-card";
+          card.innerHTML = '<span class="seal">' + esc(a.seal) + '</span>' +
+            '<h3 class="serif">' + esc(a.name) + '</h3><p>' + esc(a.tagline) + '</p>';
+          box.appendChild(card);
+        });
+      }
+
+      function renderQuestion() {
+        var item = QUESTIONS[state.idx];
+        document.getElementById("q-now").textContent = state.idx + 1;
+        document.getElementById("bar-fill").style.width = ((state.idx) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "第 " + CN_NUM[state.idx] + " 题";
+        document.getElementById("q-text").textContent = item.q;
+        document.getElementById("btn-back").style.visibility = state.idx === 0 ? "hidden" : "visible";
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="mark">' + MARKS[i] + '</span><span>' + esc(opt.t) + '</span>';
+          b.addEventListener("click", function () { pick(b, opt); });
+          box.appendChild(b);
+        });
+      }
+
+      function pick(btn, opt) {
+        btn.classList.add("picked");
+        state.answers[state.idx] = opt;
+        document.getElementById("bar-fill").style.width = ((state.idx + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          if (state.idx < QUESTIONS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            finish();
+          }
+        }, 240);
+      }
+
+      function computeKey() {
+        var mode = CONFIG.mode;
+        if (mode === "bands") {
+          var jie = 0;
+          state.answers.forEach(function (o) { if (o.k === "jie") jie++; });
+          for (var i = 0; i < CONFIG.bands.length; i++) {
+            var b = CONFIG.bands[i];
+            if (jie >= b.min && jie <= b.max) return b.key;
+          }
+          return CONFIG.bands[CONFIG.bands.length - 1].key;
+        }
+        if (mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          for (var j = 0; j < CONFIG.levels.length; j++) {
+            var lv = CONFIG.levels[j];
+            if (total >= lv.min && total <= lv.max) return lv.key;
+          }
+          return CONFIG.levels[CONFIG.levels.length - 1].key;
+        }
+        if (mode === "mbti") {
+          var c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+          state.answers.forEach(function (o) { if (c[o.d] !== undefined) c[o.d]++; });
+          return (c.E >= c.I ? "E" : "I") + (c.S >= c.N ? "S" : "N") +
+                 (c.T >= c.F ? "T" : "F") + (c.J >= c.P ? "J" : "P");
+        }
+        var scores = {};
+        CONFIG.order.forEach(function (k) { scores[k] = 0; });
+        state.answers.forEach(function (o) { if (scores[o.k] !== undefined) scores[o.k]++; });
+        var best = CONFIG.order[0], bestScore = -1;
+        CONFIG.order.forEach(function (k) {
+          if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+        });
+        return best;
+      }
+
+      function radarSvg(radar) {
+        var n = radar.labels.length;
+        var cx = 150, cy = 150, R = 102;
+        function pt(i, r) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+        }
+        function poly(r) {
+          var s = [];
+          for (var i = 0; i < n; i++) { var p = pt(i, r); s.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+          return s.join(" ");
+        }
+        var g = '<polygon points="' + poly(R) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.66) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.33) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>';
+        var axes = "";
+        for (var i = 0; i < n; i++) {
+          var p = pt(i, R);
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(217,180,92,.18)" stroke-width="1"/>';
+        }
+        var vals = "";
+        for (var j = 0; j < n; j++) {
+          var v = radar.values[j];
+          var p2 = pt(j, R * Math.max(0, Math.min(100, v)) / 100);
+          vals += p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
+        }
+        var labels = "";
+        for (var k = 0; k < n; k++) {
+          var lp = pt(k, R + 22);
+          labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" fill="#b9bcda" font-size="12.5" text-anchor="middle">' + esc(radar.labels[k]) + "</text>";
+        }
+        return '<div class="radar-wrap"><svg viewBox="0 0 300 300" role="img" aria-label="雷达图">' +
+          g + axes +
+          '<polygon points="' + vals.trim() + '" fill="rgba(217,180,92,.35)" stroke="#d9b45c" stroke-width="2"/>' +
+          labels + "</svg></div>";
+      }
+
+      function renderResult(key) {
+        var a = RESULTS[key];
+        var html = '<span class="seal">' + esc(a.seal) + "</span>" +
+          '<h2 class="r-name serif">' + esc(a.name) + "</h2>" +
+          '<p class="r-era serif">' + esc(a.sub) + "</p>";
+        if (a.big) html += '<p class="r-big serif">' + esc(a.big) + "</p>";
+        if (a.level) html += '<div><span class="r-level">' + esc(a.level) + "</span></div>";
+        if (a.stats && a.stats.length) {
+          html += '<div class="r-stats">' + a.stats.map(function (s) {
+            return '<span class="r-stat">' + esc(s.k) + " <b>" + esc(s.v) + "</b></span>";
+          }).join("") + "</div>";
+        }
+        html += '<p class="r-verdict serif">' + esc(a.verdict) + "</p>" +
+          '<p class="r-desc">' + esc(a.desc) + "</p>";
+        if (a.radar) html += radarSvg(a.radar);
+        html += '<dl class="r-rows" style="margin:22px 0 0;">' + a.rows.map(function (r) {
+          return '<div class="r-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("") + "</dl>" +
+          '<p class="r-foot serif">纯 属 娱 乐 · 准 不 准 你 自 己 心 里 有 数</p>';
+        document.getElementById("result-card").innerHTML = html;
+        show("view-result");
+      }
+
+      function finish() {
+        show("view-reveal");
+        var key = computeKey();
+        var pct = null;
+        if (CONFIG.mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          pct = Math.round(total / 36 * 100);
+        }
+        setTimeout(function () {
+          if (pct !== null && RESULTS[key] && RESULTS[key].big === undefined) {
+            RESULTS[key].big = pct + "%";
+          }
+          renderResult(key);
+        }, 1600);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-home").addEventListener("click", function () {
+        show("view-home");
+      });
+
+      buildHome();
+    </script>
+  </body>
+</html>

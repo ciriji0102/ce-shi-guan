@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测试馆</title>
+    <!-- 注意：本文件不引用任何外部字体、CDN、图片，纯离线可打开。 -->
+    <style>
+      :root {
+        --bg: #eceef7;
+        --bg-deep: #dfe3f2;
+        --surface: #f7f8fd;
+        --surface-2: #ffffff;
+        --ink: #1d2140;
+        --ink-soft: #4a4f75;
+        --ink-faint: #7a7fa3;
+        --gold: #a07d2c;
+        --gold-bright: #c39a3a;
+        --line: #c9cde4;
+        --seal: #b3372c;
+        --card-bg: #171b38;
+        --card-bg-2: #1f2447;
+        --card-ink: #ece7d8;
+        --card-soft: #b9bcda;
+        --card-gold: #d9b45c;
+        --shadow: 0 10px 30px rgba(29, 33, 64, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10122a;
+          --bg-deep: #0b0d20;
+          --surface: #191c38;
+          --surface-2: #1e2247;
+          --ink: #e9e7f5;
+          --ink-soft: #b6b8d6;
+          --ink-faint: #8487ad;
+          --gold: #d9b45c;
+          --gold-bright: #e8c877;
+          --line: #333763;
+          --seal: #c8453a;
+          --card-bg: #1a1e40;
+          --card-bg-2: #232850;
+          --card-ink: #f2ecd9;
+          --card-soft: #c2c4e0;
+          --card-gold: #e3c169;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+      }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 0 18px 48px; }
+      .view { display: none; }
+      .view.active { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .view.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero {
+        margin: 0 -18px;
+        padding: 46px 20px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, #232850, #171b38 72%);
+        border-radius: 0 0 26px 26px;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; width: 360px; height: 360px;
+        left: 50%; top: -200px; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(217, 180, 92, .4), transparent 70%);
+        border-radius: 50%;
+      }
+      .hero::after {
+        content: "测";
+        position: absolute; right: -14px; bottom: -58px;
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 190px; font-weight: 900; line-height: 1;
+        color: rgba(217, 180, 92, .07);
+        pointer-events: none;
+      }
+      .hero-seal {
+        position: relative; z-index: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 9px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 25px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+        margin-bottom: 14px;
+      }
+      .hero .over {
+        position: relative; z-index: 1;
+        font-size: 13px; letter-spacing: .5em; text-indent: .5em;
+        color: var(--card-gold); font-weight: 700; margin: 0 0 6px;
+      }
+      .hero h1 {
+        position: relative; z-index: 1;
+        margin: 0;
+        font-size: clamp(40px, 11vw, 56px);
+        font-weight: 900; letter-spacing: .08em;
+        color: #f2ecd9;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      .hero-sub {
+        position: relative; z-index: 1;
+        margin: 12px 0 0; font-size: 14.5px; color: #c2c4e0;
+      }
+      .intro {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        margin: 20px 6px 0;
+      }
+      .intro b { color: var(--ink); }
+      .meta-row {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+        margin: 16px 0 22px;
+      }
+      .meta-row span {
+        font-size: 12.5px; color: var(--ink-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .btn {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px; font-weight: 700; letter-spacing: .12em;
+        font-family: inherit;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #fff8e7;
+        box-shadow: 0 8px 22px rgba(160, 125, 44, .35);
+        text-shadow: 0 1px 2px rgba(90, 64, 0, .35);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: none;
+        font-size: 15px; letter-spacing: .06em;
+      }
+      .hint { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 0; }
+
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 38px 2px 14px;
+      }
+      .section-head h2 {
+        margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .06em;
+      }
+      .section-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+      .atlas {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      @media (min-width: 560px) { .atlas { grid-template-columns: 1fr 1fr 1fr; } }
+      .atlas-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      .atlas-card h3 { margin: 8px 0 4px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em; }
+      .atlas-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .seal {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 7px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 19px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+      }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { padding-top: 26px; }
+      .progress-meta {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--ink-faint); margin-bottom: 8px;
+      }
+      .progress-meta .now { color: var(--gold); font-weight: 700; font-size: 15px; }
+      .bar {
+        height: 6px; border-radius: 999px;
+        background: var(--line); overflow: hidden;
+      }
+      .bar i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+        border-radius: 999px;
+        transition: width .35s ease;
+      }
+      .q-num {
+        margin: 30px 0 2px; font-size: 13px; letter-spacing: .35em;
+        color: var(--gold); font-weight: 700;
+      }
+      .q-text {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.45; letter-spacing: .02em;
+      }
+      .options { display: grid; gap: 12px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; text-align: left;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 16px;
+        font-size: 16px; font-family: inherit; color: var(--ink);
+        cursor: pointer; min-height: 56px;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(.99); }
+      .opt .mark {
+        flex: none;
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
+        font-family: "Songti SC", serif;
+      }
+      .opt.picked {
+        border-color: var(--gold);
+        background: #f6ecd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        .opt.picked { background: #2c2f5e; }
+      }
+      .opt.picked .mark { background: var(--gold); color: #fff8e7; }
+      .quiz-nav { margin-top: 22px; }
+      .back-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-faint); font-size: 14px; font-family: inherit;
+        padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- 揭晓中 ---------- */
+      .reveal { text-align: center; padding: 90px 10px 60px; }
+      .moon {
+        width: 74px; height: 74px; margin: 0 auto 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #f6e2a0, #d9b45c 62%, #b98f34);
+        box-shadow: 0 0 44px rgba(217, 180, 92, .55);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.07); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .moon { animation: none; } }
+      .reveal h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: .1em; }
+      .reveal p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "。"; } 50% { content: "。。"; } 75% { content: "。。。"; } }
+
+      /* ---------- 结果 ---------- */
+      .result-wrap { padding-top: 26px; }
+      .result-label { text-align: center; font-size: 13px; letter-spacing: .45em; text-indent: .45em; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+      .result-card {
+        background: linear-gradient(160deg, var(--card-bg-2), var(--card-bg));
+        color: var(--card-ink);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        position: relative;
+        box-shadow: 0 18px 44px rgba(10, 12, 32, .35);
+        overflow: hidden;
+      }
+      .result-card::before {
+        content: ""; position: absolute; inset: 9px;
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 13px; pointer-events: none;
+      }
+      .result-card .seal { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; font-size: 24px; }
+      .r-name {
+        margin: 0; font-size: clamp(34px, 10vw, 48px);
+        font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+        color: var(--card-ink);
+        padding-right: 52px;
+      }
+      .r-era { margin: 8px 0 0; font-size: 14px; color: var(--card-gold); letter-spacing: .14em; }
+      .r-big {
+        margin: 18px 0 0;
+        font-size: clamp(58px, 16vw, 78px); font-weight: 900; line-height: 1;
+        color: var(--card-gold);
+      }
+      .r-big small { font-size: 30px; }
+      .r-level {
+        display: inline-block; margin: 12px 0 0;
+        border: 1px solid rgba(217, 180, 92, .55); border-radius: 999px;
+        padding: 4px 14px; font-size: 14px; font-weight: 700;
+        color: var(--card-gold); letter-spacing: .08em;
+      }
+      .r-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+      .r-stat {
+        border: 1px solid rgba(217, 180, 92, .45); border-radius: 999px;
+        padding: 5px 12px; font-size: 13px; color: var(--card-gold);
+      }
+      .r-stat b { color: var(--card-ink); font-weight: 700; }
+      .r-verdict {
+        margin: 20px 0 0; font-size: 18.5px; font-weight: 700; line-height: 1.55;
+        color: var(--card-ink);
+      }
+      .r-verdict::before { content: "「"; color: var(--card-gold); }
+      .r-verdict::after { content: "」"; color: var(--card-gold); }
+      .r-desc { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--card-soft); }
+      .radar-wrap { margin: 20px auto 0; max-width: 300px; }
+      .radar-wrap svg { width: 100%; height: auto; display: block; }
+      .r-rows { margin-top: 22px; border-top: 1px dashed rgba(217, 180, 92, .4); padding-top: 18px; display: grid; gap: 13px; }
+      .r-row { display: flex; gap: 12px; font-size: 14.5px; }
+      .r-row dt {
+        flex: none; width: 74px; color: var(--card-gold);
+        font-weight: 700; letter-spacing: .08em; margin: 0;
+      }
+      .r-row dd { margin: 0; color: var(--card-ink); line-height: 1.6; }
+      .r-foot {
+        margin: 22px 0 0; text-align: center;
+        font-size: 12px; letter-spacing: .3em; color: var(--card-soft);
+      }
+      .result-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .shot-hint { text-align: center; font-size: 13px; color: var(--ink-faint); margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 首页 -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-seal" id="hero-seal">测</div>
+          <p class="over serif" id="hero-over"></p>
+          <h1 class="serif" id="hero-title"></h1>
+          <p class="hero-sub" id="hero-sub"></p>
+        </div>
+        <p class="intro" id="intro"></p>
+        <div class="meta-row" id="meta-row"></div>
+        <button class="btn btn-gold serif" id="btn-start" type="button"></button>
+        <p class="hint" id="hint"></p>
+
+        <div class="section-head">
+          <h2 class="serif" id="atlas-title"></h2>
+          <p id="atlas-sub"></p>
+        </div>
+        <div class="atlas" id="atlas"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-top">
+          <div class="progress-meta">
+            <span id="quiz-note">凭感觉选，别回头改</span>
+            <span><span class="now" id="q-now">1</span> / 12</span>
+          </div>
+          <div class="bar"><i id="bar-fill"></i></div>
+          <p class="q-num serif" id="q-num">第 一 题</p>
+          <h2 class="q-text serif" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="quiz-nav">
+            <button class="back-btn" id="btn-back" type="button">← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 揭晓中 -->
+      <section class="view" id="view-reveal">
+        <div class="reveal">
+          <div class="moon" aria-hidden="true"></div>
+          <h2 class="serif" id="reveal-title"></h2>
+          <p id="reveal-sub"></p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" id="view-result">
+        <div class="result-wrap">
+          <p class="result-label" id="result-label"></p>
+          <article class="result-card" id="result-card"></article>
+          <div class="result-actions">
+            <button class="btn btn-gold serif" id="btn-again" type="button">再 测 一 次</button>
+            <button class="btn btn-ghost" id="btn-home" type="button">看看其他结果</button>
+          </div>
+          <p class="shot-hint" id="shot-hint"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============================================================
+         只改这一段：CONFIG / RESULTS / QUESTIONS
+         下面的引擎代码不要改。
+         占位符填完要全部替换掉，一个都不能留。
+         ============================================================ */
+
+            var CONFIG = {
+        title: "闺蜜适配度测试",
+        heroSeal: "蜜",
+        over: "闺蜜适配度档案",
+        heroSub: "测测你俩到底是哪种神仙组合",
+        intro: "你和你闺蜜，一个负责发疯，一个负责收尾？<br>12 道题，测测你俩的相处模式到底有多合拍。<br><b>测完记得发给她，看看她认不认账。</b>",
+        meta: ["12 道题，一分钟测完", "拉上闺蜜一起测", "7 种神仙组合"],
+        startBtn: "测测我俩是哪种",
+        hint: "凭感觉选，别商量，商量了就不准了",
+        atlasTitle: "闺蜜组合图鉴",
+        atlasSub: "7 种组合，先偷看一眼",
+        quizNote: "凭感觉选，别回头改",
+        revealTitle: "正在翻你俩的聊天记录",
+        revealSub: "别急，正在数你俩互怼了多少次",
+        resultLabel: "你 俩 的 组 合 是",
+        shotHint: "截图存好，发给闺蜜对一对。",
+        /* 计分模式，四选一：
+           "count"  : 每个选项带 k（结果 key），出现次数最多的胜出。平局按 order 顺序取第一个。
+           "bands"  : 每个选项带 k（"jie" 或 "mei"），数 jie 的个数，按 bands 的区间取结果。
+           "points" : 每个选项带 p（0-3 分），总分按 levels 的区间取结果，百分比 = 总分/36。
+           "mbti"   : 每个选项带 d（E/I/S/N/T/F/J/P 其中一个），四个维度多数定字母，拼出 16 型。 */
+        mode: "count",
+        order: ["bingjiao", "duzui", "juanwang", "sheniu", "diaoxi", "aojiao", "koumen"],
+        bands: [],
+        levels: [],
+        /* 首页图鉴：每种结果一张小卡，seal 一个字，name 结果名，tagline 一句话。 */
+        atlas: [
+          { seal: "病", name: "病娇 × 自虐狂", tagline: "一个愿打，一个愿挨" },
+          { seal: "毒", name: "毒舌 × 玻璃心", tagline: "天天互怼，分不开" },
+          { seal: "卷", name: "卷王 × 摆烂", tagline: "一个拉着跑，一个拖着躺" },
+          { seal: "社", name: "社牛 × 社恐", tagline: "一个负责社交，一个负责善后" },
+          { seal: "钓", name: "钓系 × 纯爱", tagline: "一个撩，一个当真" },
+          { seal: "傲", name: "傲娇 × 粘人", tagline: "嘴上嫌弃，身体诚实" },
+          { seal: "抠", name: "抠门 × 败家", tagline: "一个攒钱，一个花钱" }
+        ]
+      };
+
+      /* 结果数据。每个结果必须有：seal / name / sub / verdict / desc / rows（正好 4 行，每行 [标签，内容]）。
+         可选：stats（数组，如 [{k:"稀有度", v:"仅2.8%的人"}]，显示为金色小标签）、
+               radar（{labels:[...], values:[...]}，0-100 的分，画雷达图；labels 和 values 个数一致）、
+               big（大数字，如 "87%"，显示在名字下面）、level（等级徽章文字，如 "重度恋爱脑"）。 */
+            var RESULTS = {
+        bingjiao: {
+          seal: "病", name: "病娇 × 自虐狂", sub: "一个愿打，一个愿挨",
+          verdict: "你俩这感情，外人看不懂，你俩乐在其中",
+          desc: "一个控制欲拉满，一个被管着还挺享受。别人觉得你俩窒息，你俩觉得这叫在乎。微信置顶是她，手机密码她也知道，查岗查得勤，回消息回得更快。这不是没边界，这是你俩的边界长这样。",
+          stats: [{ k: "适配度", v: "96%" }, { k: "组合类型", v: "绝配型" }],
+          radar: { labels: ["黏糊度", "控制欲", "占有欲", "安全感", "作妖度"], values: [98, 92, 95, 88, 70] },
+          rows: [
+            ["你们的日常", "消息秒回是基本操作，超过十分钟不回就开始脑补一百种剧情，然后一个电话打过去"],
+            ["吵架之后", "吵完谁也不睡，一个发小作文一个回小作文，吵到凌晨三点，最后以一句在吗和好"],
+            ["对方眼中的你", "她眼里你就是个行走的雷达，她在哪你在哪，她干啥你都得知道"],
+            ["友情保质期", "只要你俩还互相惦记，这保质期就是一辈子，过期了也能续"]
+          ]
+        },
+        duzui: {
+          seal: "毒", name: "毒舌 × 玻璃心", sub: "天天互怼，分不开",
+          verdict: "嘴上互相嫌弃，心里谁也离不开谁",
+          desc: "你俩的聊天记录外人看了以为在吵架，其实那是日常问候。她说你胖，你说她丑，互相伤害完还要一起点奶茶。玻璃心是真的，毒舌也是真的，但毒舌只对她一个人这么毒，换个人她还懒得开口。",
+          stats: [{ k: "适配度", v: "93%" }, { k: "组合类型", v: "相爱相杀型" }],
+          radar: { labels: ["互怼值", "黏糊度", "默契度", "作妖度", "离不开"], values: [98, 85, 90, 75, 92] },
+          rows: [
+            ["你们的日常", "见面先互损三百回合，损完手挽手去逛街，别人插一句嘴你俩能一起怼回去"],
+            ["吵架之后", "真吵起来了，玻璃心那个先哭，毒舌那个嘴上说着活该，手上已经在点奶茶了"],
+            ["对方眼中的你", "她觉得你嘴是真毒，但全世界只有你敢这么说她，也只有你说完她还笑得出来"],
+            ["友情保质期", "互怼十年起步，越怼越铁，保质期长到你俩都懒得算"]
+          ]
+        },
+        juanwang: {
+          seal: "卷", name: "卷王 × 摆烂", sub: "一个拉着跑，一个拖着躺",
+          verdict: "一个在前面拼命卷，一个在后面安心躺，居然刚刚好",
+          desc: "她定闹钟五点起床背单词，你定闹钟五点起床关掉继续睡。她拉着你考证、投简历、搞副业，你拖着她追剧、点外卖、周末躺平。神奇的是，你俩谁也没把谁逼疯，反而一个有了动力，一个有了退路。",
+          stats: [{ k: "适配度", v: "88%" }, { k: "组合类型", v: "互补型" }],
+          radar: { labels: ["上进心", "躺平度", "执行力", "默契度", "拉扯感"], values: [90, 88, 85, 82, 78] },
+          rows: [
+            ["你们的日常", "她在群里发学习打卡，你在群里发外卖红包，分工明确，谁也不耽误谁"],
+            ["吵架之后", "吵架原因永远是：你能不能别卷了 vs 你能不能别躺了，吵完一个继续卷一个继续躺"],
+            ["对方眼中的你", "她眼里你是她的人间清醒提醒器，你眼里她是你行走的鸡血，缺了谁都不行"],
+            ["友情保质期", "她卷她的，你躺你的，互相不嫌弃就能一直处下去，保质期看你俩谁先摆烂成功"]
+          ]
+        },
+        sheniu: {
+          seal: "社", name: "社牛 × 社恐", sub: "一个负责社交，一个负责善后",
+          verdict: "她在前面谈笑风生，你在后面负责兜底，这配合绝了",
+          desc: "聚会上一半人是她聊来的，另一半人是你记住的。她负责开口，你负责观察；她负责加微信，你负责第二天提醒她谁是谁。别人以为社恐那个是挂件，其实没有她善后，社牛那个早把场子聊崩了。",
+          stats: [{ k: "适配度", v: "95%" }, { k: "组合类型", v: "互补型" }],
+          radar: { labels: ["社交力", "观察力", "默契度", "安全感", "互补度"], values: [96, 90, 92, 88, 95] },
+          rows: [
+            ["你们的日常", "出门她负责问路点菜砍价，你负责拿包拍照看手机，配合得像演练过一百遍"],
+            ["吵架之后", "社恐那个先冷静，社牛那个先开口，一个说别生气了一个说没生气，半小时就翻篇"],
+            ["对方眼中的你", "她觉得你是她的定心丸，有你在她才敢放开了浪；你觉得她是你的扩音器，有她在你不用硬着头皮社交"],
+            ["友情保质期", "只要她还愿意带你出门，你还愿意陪她善后，这组合能用到老"]
+          ]
+        },
+        diaoxi: {
+          seal: "钓", name: "钓系 × 纯爱", sub: "一个撩，一个当真",
+          verdict: "一个随手一撩，一个当场上钩，你俩搁这儿演偶像剧呢",
+          desc: "她朋友圈发张自拍配一句今天好无聊，纯爱那个已经在想要不要约她看电影。钓系那个撩完就跑，纯爱那个当真了还帮她找台阶下。说白了，一个享受被追的感觉，一个享受追人的过程，你俩谁也没吃亏。",
+          stats: [{ k: "适配度", v: "90%" }, { k: "组合类型", v: "拉扯型" }],
+          radar: { labels: ["撩人值", "上头度", "拉扯感", "默契度", "心动值"], values: [94, 90, 88, 80, 92] },
+          rows: [
+            ["你们的日常", "一个发暧昧语音，一个秒回小作文，钓系发完就去追剧，纯爱还在逐字分析她的意思"],
+            ["吵架之后", "钓系先装没事人，纯爱先憋不住，最后还是纯爱先发消息，钓系回一句在呢就翻篇了"],
+            ["对方眼中的你", "她眼里你是全世界最好钓的鱼，你眼里她是全世界最会撩的人，愿者上钩"],
+            ["友情保质期", "只要撩的那个还愿意撩，当真的那个还愿意当真，这出戏能一直演下去"]
+          ]
+        },
+        aojiao: {
+          seal: "傲", name: "傲娇 × 粘人", sub: "嘴上嫌弃，身体诚实",
+          verdict: "嘴上说着别烦我，身体已经往她那边靠过去了",
+          desc: "傲娇那个口头禅是我才不要，粘人那个口头禅是就一下下。结果就是一下下变成了整个下午，才不要变成了下次还来。一个嘴硬，一个黏糊，硬的那个负责被黏，黏的那个负责不撒手，分工明确。",
+          stats: [{ k: "适配度", v: "94%" }, { k: "组合类型", v: "嘴硬心软型" }],
+          radar: { labels: ["嘴硬值", "黏糊度", "心软度", "默契度", "离不开"], values: [96, 95, 90, 88, 93] },
+          rows: [
+            ["你们的日常", "傲娇的说别来我家，粘人的已经在楼下买好奶茶了；傲娇的说随便，粘人的已经把行程全安排好了"],
+            ["吵架之后", "傲娇的先说绝交，粘人的先发消息，绝交有效期一般不超过三小时"],
+            ["对方眼中的你", "她眼里你就是个行走的挂件，甩不掉也舍不得甩；你眼里她就是个纸老虎，凶归凶，心软得一塌糊涂"],
+            ["友情保质期", "嘴上嫌弃一辈子，身体诚实一辈子，保质期就是一辈子"]
+          ]
+        },
+        koumen: {
+          seal: "抠", name: "抠门 × 败家", sub: "一个攒钱，一个花钱",
+          verdict: "一个抠到一分钱掰两半花，一个花钱如流水，你俩的钱包是连通的",
+          desc: "抠门那个拼单要凑满减，败家那个看到喜欢的就下单。神奇的是，抠门那个负责拦着败家那个乱花钱，败家那个负责拉着抠门那个享受生活。钱在你俩之间转了一圈，最后都变成了奶茶、火锅和快乐。",
+          stats: [{ k: "适配度", v: "89%" }, { k: "组合类型", v: "互补型" }],
+          radar: { labels: ["省钱力", "花钱力", "默契度", "快乐值", "拉扯感"], values: [95, 92, 84, 90, 80] },
+          rows: [
+            ["你们的日常", "一个在群里发拼单链接，一个秒回冲，购物车里一半是她的功劳，一半是你的克制"],
+            ["吵架之后", "吵架原因永远是钱：这个月又超支了 vs 人生苦短及时行乐，吵完一起点外卖和好"],
+            ["对方眼中的你", "她眼里你是行走的省钱攻略，你眼里她是行走的快乐源泉，一个管钱一个管快乐"],
+            ["友情保质期", "只要一个还愿意攒，一个还愿意花，钱包连着感情就断不了，保质期管够"]
+          ]
+        }
+      };
+
+      /* 题目：正好 12 道，每道 4 个选项，现代日常说法。
+         count/bands 模式选项带 k；points 模式带 p（0-3）；mbti 模式带 d。 */
+            var QUESTIONS = [
+        { q: "你俩约好周末出门，结果她临时说不想动了，你咋办？", options: [
+          { t: "不行，起来，我已经在你家楼下了", k: "juanwang" },
+          { t: "那我去你家，咱俩一起躺着点外卖", k: "aojiao" },
+          { t: "行，那省下的打车钱咱俩分了，奶茶我请", k: "koumen" },
+          { t: "你敢鸽我？截图发朋友圈挂你", k: "duzui" }
+        ]},
+        { q: "她发了张自拍到朋友圈，你第一反应是？", options: [
+          { t: "秒赞秒评美死了，转头私聊她：p 过了吧", k: "duzui" },
+          { t: "直接转发到闺蜜群：看看，这是我家宝贝", k: "sheniu" },
+          { t: "保存下来当头像，备注本宫的女人", k: "diaoxi" },
+          { t: "评论也就一般，私下却把原图存了", k: "aojiao" }
+        ]},
+        { q: "你俩逛街，她看中一件 500 块的外套，你说？", options: [
+          { t: "别买，拼多多同款 89，我发你链接", k: "koumen" },
+          { t: "好看，穿上它你就是整条街最靓的崽", k: "diaoxi" },
+          { t: "你穿上像去面试的，不如旁边那件 199 的", k: "duzui" },
+          { t: "买，搞钱的事我帮你想办法", k: "juanwang" }
+        ]},
+        { q: "半夜 12 点，她突然给你发了一大段 emo 小作文，你？", options: [
+          { t: "秒回电话：说，谁惹你了，我现在就去骂他", k: "bingjiao" },
+          { t: "先别哭，语音来，我听你讲完再睡", k: "aojiao" },
+          { t: "回一句在呢，再发一堆表情包把她逗笑", k: "sheniu" },
+          { t: "明天早上 8 点，我陪你去吃顿好的，边吃边说", k: "juanwang" }
+        ]},
+        { q: "你俩一起追剧，追到虐心的地方，你俩是？", options: [
+          { t: "一个哭得稀里哗啦，一个递纸巾还不忘吐槽至于吗", k: "duzui" },
+          { t: "哭完立刻打开外卖软件，化悲愤为食欲", k: "koumen" },
+          { t: "别哭了，男主是我老公，你哭也没用", k: "diaoxi" },
+          { t: "一个哭一个笑，笑完抱着她一起哭", k: "bingjiao" }
+        ]},
+        { q: "她对象惹她生气了，她跑来找你告状，你第一句是？", options: [
+          { t: "分！这种男人留着过年吗", k: "bingjiao" },
+          { t: "先别急，把聊天记录发我，我帮你逐句分析", k: "juanwang" },
+          { t: "走，我请你喝奶茶，边喝边骂", k: "sheniu" },
+          { t: "你俩吵架关我啥事……行吧行吧，我听着呢", k: "aojiao" }
+        ]},
+        { q: "你俩的微信聊天记录里，最多的是什么？", options: [
+          { t: "互怼的表情包和滚", k: "duzui" },
+          { t: "拼单链接和这个打折快冲", k: "koumen" },
+          { t: "在吗、在、干嘛呢、没干嘛的废话文学", k: "aojiao" },
+          { t: "深夜 emo 长文和我懂你", k: "bingjiao" }
+        ]},
+        { q: "朋友聚会，你俩一起去，到了现场你俩是？", options: [
+          { t: "一个负责全场 social，一个负责在旁边吃东西善后", k: "sheniu" },
+          { t: "一个负责拍照 p 图，一个负责当模特", k: "diaoxi" },
+          { t: "一个到处加微信扩人脉，一个默默记下谁靠谱谁不行", k: "juanwang" },
+          { t: "一个嫌弃这局好无聊，一个说来都来了", k: "aojiao" }
+        ]},
+        { q: "她要去见一个暧昧对象，临出门前找你参谋，你？", options: [
+          { t: "帮她挑衣服挑到最后一秒，还发消息进展随时汇报", k: "bingjiao" },
+          { t: "就穿那件红的，斩男，信我", k: "diaoxi" },
+          { t: "别紧张，正常发挥，不行我就去接你", k: "sheniu" },
+          { t: "去吧去吧，回来给我带杯奶茶就行", k: "koumen" }
+        ]},
+        { q: "你俩吵架了，冷战三天，谁先低头？", options: [
+          { t: "一个发搞笑视频当没事人，另一个秒接", k: "duzui" },
+          { t: "一个直接杀到对方家楼下：出来，吃火锅", k: "sheniu" },
+          { t: "一个嘴上说绝交，手上已经点了对方爱喝的奶茶", k: "aojiao" },
+          { t: "一个列了对方十条罪状，另一个回了十条我错了", k: "bingjiao" }
+        ]},
+        { q: "发工资那天，你俩的第一反应是？", options: [
+          { t: "走，吃顿好的犒劳自己", k: "koumen" },
+          { t: "先存一半，剩下的咱俩 AA 一顿火锅", k: "juanwang" },
+          { t: "工资到账第一件事：给她转个红包买奶茶", k: "diaoxi" },
+          { t: "工资？先还我上次借你的 200", k: "duzui" }
+        ]},
+        { q: "如果用一个词形容你俩的关系，你会选？", options: [
+          { t: "相爱相杀", k: "duzui" },
+          { t: "一个愿打一个愿挨", k: "bingjiao" },
+          { t: "塑料姐妹花，铁打的感情", k: "aojiao" },
+          { t: "一个敢说，一个敢听", k: "sheniu" }
+        ]}
+      ];
+
+      /* ============================================================
+         引擎代码（不要改）
+         ============================================================ */
+
+      var CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+      var MARKS = ["甲", "乙", "丙", "丁"];
+      var state = { idx: 0, answers: [] };
+
+      function show(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildHome() {
+        document.title = CONFIG.title;
+        document.getElementById("hero-seal").textContent = CONFIG.heroSeal;
+        document.getElementById("hero-over").textContent = CONFIG.over;
+        document.getElementById("hero-title").textContent = CONFIG.title;
+        document.getElementById("hero-sub").textContent = CONFIG.heroSub;
+        document.getElementById("intro").innerHTML = CONFIG.intro;
+        var meta = document.getElementById("meta-row");
+        meta.innerHTML = "";
+        CONFIG.meta.forEach(function (m) {
+          var s = document.createElement("span");
+          s.textContent = m;
+          meta.appendChild(s);
+        });
+        document.getElementById("btn-start").textContent = CONFIG.startBtn;
+        document.getElementById("hint").textContent = CONFIG.hint;
+        document.getElementById("atlas-title").textContent = CONFIG.atlasTitle;
+        document.getElementById("atlas-sub").textContent = CONFIG.atlasSub;
+        document.getElementById("quiz-note").textContent = CONFIG.quizNote;
+        document.getElementById("reveal-title").innerHTML = CONFIG.revealTitle + '<span class="dots"></span>';
+        document.getElementById("reveal-sub").textContent = CONFIG.revealSub;
+        document.getElementById("result-label").textContent = CONFIG.resultLabel;
+        document.getElementById("shot-hint").textContent = CONFIG.shotHint;
+        var box = document.getElementById("atlas");
+        box.innerHTML = "";
+        CONFIG.atlas.forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "atlas-card";
+          card.innerHTML = '<span class="seal">' + esc(a.seal) + '</span>' +
+            '<h3 class="serif">' + esc(a.name) + '</h3><p>' + esc(a.tagline) + '</p>';
+          box.appendChild(card);
+        });
+      }
+
+      function renderQuestion() {
+        var item = QUESTIONS[state.idx];
+        document.getElementById("q-now").textContent = state.idx + 1;
+        document.getElementById("bar-fill").style.width = ((state.idx) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "第 " + CN_NUM[state.idx] + " 题";
+        document.getElementById("q-text").textContent = item.q;
+        document.getElementById("btn-back").style.visibility = state.idx === 0 ? "hidden" : "visible";
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="mark">' + MARKS[i] + '</span><span>' + esc(opt.t) + '</span>';
+          b.addEventListener("click", function () { pick(b, opt); });
+          box.appendChild(b);
+        });
+      }
+
+      function pick(btn, opt) {
+        btn.classList.add("picked");
+        state.answers[state.idx] = opt;
+        document.getElementById("bar-fill").style.width = ((state.idx + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          if (state.idx < QUESTIONS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            finish();
+          }
+        }, 240);
+      }
+
+      function computeKey() {
+        var mode = CONFIG.mode;
+        if (mode === "bands") {
+          var jie = 0;
+          state.answers.forEach(function (o) { if (o.k === "jie") jie++; });
+          for (var i = 0; i < CONFIG.bands.length; i++) {
+            var b = CONFIG.bands[i];
+            if (jie >= b.min && jie <= b.max) return b.key;
+          }
+          return CONFIG.bands[CONFIG.bands.length - 1].key;
+        }
+        if (mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          for (var j = 0; j < CONFIG.levels.length; j++) {
+            var lv = CONFIG.levels[j];
+            if (total >= lv.min && total <= lv.max) return lv.key;
+          }
+          return CONFIG.levels[CONFIG.levels.length - 1].key;
+        }
+        if (mode === "mbti") {
+          var c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+          state.answers.forEach(function (o) { if (c[o.d] !== undefined) c[o.d]++; });
+          return (c.E >= c.I ? "E" : "I") + (c.S >= c.N ? "S" : "N") +
+                 (c.T >= c.F ? "T" : "F") + (c.J >= c.P ? "J" : "P");
+        }
+        var scores = {};
+        CONFIG.order.forEach(function (k) { scores[k] = 0; });
+        state.answers.forEach(function (o) { if (scores[o.k] !== undefined) scores[o.k]++; });
+        var best = CONFIG.order[0], bestScore = -1;
+        CONFIG.order.forEach(function (k) {
+          if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+        });
+        return best;
+      }
+
+      function radarSvg(radar) {
+        var n = radar.labels.length;
+        var cx = 150, cy = 150, R = 102;
+        function pt(i, r) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+        }
+        function poly(r) {
+          var s = [];
+          for (var i = 0; i < n; i++) { var p = pt(i, r); s.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+          return s.join(" ");
+        }
+        var g = '<polygon points="' + poly(R) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.66) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.33) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>';
+        var axes = "";
+        for (var i = 0; i < n; i++) {
+          var p = pt(i, R);
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(217,180,92,.18)" stroke-width="1"/>';
+        }
+        var vals = "";
+        for (var j = 0; j < n; j++) {
+          var v = radar.values[j];
+          var p2 = pt(j, R * Math.max(0, Math.min(100, v)) / 100);
+          vals += p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
+        }
+        var labels = "";
+        for (var k = 0; k < n; k++) {
+          var lp = pt(k, R + 22);
+          labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" fill="#b9bcda" font-size="12.5" text-anchor="middle">' + esc(radar.labels[k]) + "</text>";
+        }
+        return '<div class="radar-wrap"><svg viewBox="0 0 300 300" role="img" aria-label="雷达图">' +
+          g + axes +
+          '<polygon points="' + vals.trim() + '" fill="rgba(217,180,92,.35)" stroke="#d9b45c" stroke-width="2"/>' +
+          labels + "</svg></div>";
+      }
+
+      function renderResult(key) {
+        var a = RESULTS[key];
+        var html = '<span class="seal">' + esc(a.seal) + "</span>" +
+          '<h2 class="r-name serif">' + esc(a.name) + "</h2>" +
+          '<p class="r-era serif">' + esc(a.sub) + "</p>";
+        if (a.big) html += '<p class="r-big serif">' + esc(a.big) + "</p>";
+        if (a.level) html += '<div><span class="r-level">' + esc(a.level) + "</span></div>";
+        if (a.stats && a.stats.length) {
+          html += '<div class="r-stats">' + a.stats.map(function (s) {
+            return '<span class="r-stat">' + esc(s.k) + " <b>" + esc(s.v) + "</b></span>";
+          }).join("") + "</div>";
+        }
+        html += '<p class="r-verdict serif">' + esc(a.verdict) + "</p>" +
+          '<p class="r-desc">' + esc(a.desc) + "</p>";
+        if (a.radar) html += radarSvg(a.radar);
+        html += '<dl class="r-rows" style="margin:22px 0 0;">' + a.rows.map(function (r) {
+          return '<div class="r-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("") + "</dl>" +
+          '<p class="r-foot serif">纯 属 娱 乐 · 准 不 准 你 自 己 心 里 有 数</p>';
+        document.getElementById("result-card").innerHTML = html;
+        show("view-result");
+      }
+
+      function finish() {
+        show("view-reveal");
+        var key = computeKey();
+        var pct = null;
+        if (CONFIG.mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          pct = Math.round(total / 36 * 100);
+        }
+        setTimeout(function () {
+          if (pct !== null && RESULTS[key] && RESULTS[key].big === undefined) {
+            RESULTS[key].big = pct + "%";
+          }
+          renderResult(key);
+        }, 1600);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-home").addEventListener("click", function () {
+        show("view-home");
+      });
+
+      buildHome();
+    </script>
+  </body>
+</html>

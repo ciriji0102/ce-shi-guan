@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>测试馆</title>
+    <!-- 注意：本文件不引用任何外部字体、CDN、图片，纯离线可打开。 -->
+    <style>
+      :root {
+        --bg: #eceef7;
+        --bg-deep: #dfe3f2;
+        --surface: #f7f8fd;
+        --surface-2: #ffffff;
+        --ink: #1d2140;
+        --ink-soft: #4a4f75;
+        --ink-faint: #7a7fa3;
+        --gold: #a07d2c;
+        --gold-bright: #c39a3a;
+        --line: #c9cde4;
+        --seal: #b3372c;
+        --card-bg: #171b38;
+        --card-bg-2: #1f2447;
+        --card-ink: #ece7d8;
+        --card-soft: #b9bcda;
+        --card-gold: #d9b45c;
+        --shadow: 0 10px 30px rgba(29, 33, 64, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10122a;
+          --bg-deep: #0b0d20;
+          --surface: #191c38;
+          --surface-2: #1e2247;
+          --ink: #e9e7f5;
+          --ink-soft: #b6b8d6;
+          --ink-faint: #8487ad;
+          --gold: #d9b45c;
+          --gold-bright: #e8c877;
+          --line: #333763;
+          --seal: #c8453a;
+          --card-bg: #1a1e40;
+          --card-bg-2: #232850;
+          --card-ink: #f2ecd9;
+          --card-soft: #c2c4e0;
+          --card-gold: #e3c169;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.65;
+      }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 0 18px 48px; }
+      .view { display: none; }
+      .view.active { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .view.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero {
+        margin: 0 -18px;
+        padding: 46px 20px 36px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, #232850, #171b38 72%);
+        border-radius: 0 0 26px 26px;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; width: 360px; height: 360px;
+        left: 50%; top: -200px; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(217, 180, 92, .4), transparent 70%);
+        border-radius: 50%;
+      }
+      .hero::after {
+        content: "测";
+        position: absolute; right: -14px; bottom: -58px;
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 190px; font-weight: 900; line-height: 1;
+        color: rgba(217, 180, 92, .07);
+        pointer-events: none;
+      }
+      .hero-seal {
+        position: relative; z-index: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 9px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 25px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+        margin-bottom: 14px;
+      }
+      .hero .over {
+        position: relative; z-index: 1;
+        font-size: 13px; letter-spacing: .5em; text-indent: .5em;
+        color: var(--card-gold); font-weight: 700; margin: 0 0 6px;
+      }
+      .hero h1 {
+        position: relative; z-index: 1;
+        margin: 0;
+        font-size: clamp(40px, 11vw, 56px);
+        font-weight: 900; letter-spacing: .08em;
+        color: #f2ecd9;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      .hero-sub {
+        position: relative; z-index: 1;
+        margin: 12px 0 0; font-size: 14.5px; color: #c2c4e0;
+      }
+      .intro {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        margin: 20px 6px 0;
+      }
+      .intro b { color: var(--ink); }
+      .meta-row {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+        margin: 16px 0 22px;
+      }
+      .meta-row span {
+        font-size: 12.5px; color: var(--ink-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .btn {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px; font-weight: 700; letter-spacing: .12em;
+        font-family: inherit;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+        color: #fff8e7;
+        box-shadow: 0 8px 22px rgba(160, 125, 44, .35);
+        text-shadow: 0 1px 2px rgba(90, 64, 0, .35);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: none;
+        font-size: 15px; letter-spacing: .06em;
+      }
+      .hint { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 0; }
+
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 38px 2px 14px;
+      }
+      .section-head h2 {
+        margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .06em;
+      }
+      .section-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+      .atlas {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      @media (min-width: 560px) { .atlas { grid-template-columns: 1fr 1fr 1fr; } }
+      .atlas-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 14px;
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+      .atlas-card h3 { margin: 8px 0 4px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em; }
+      .atlas-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .seal {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        background: var(--seal); color: #fdf6ec;
+        border-radius: 7px;
+        font-family: "Songti SC", serif; font-weight: 900; font-size: 19px;
+        transform: rotate(-4deg);
+        box-shadow: inset 0 0 0 2px rgba(253, 246, 236, .35);
+      }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { padding-top: 26px; }
+      .progress-meta {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 13px; color: var(--ink-faint); margin-bottom: 8px;
+      }
+      .progress-meta .now { color: var(--gold); font-weight: 700; font-size: 15px; }
+      .bar {
+        height: 6px; border-radius: 999px;
+        background: var(--line); overflow: hidden;
+      }
+      .bar i {
+        display: block; height: 100%; width: 0;
+        background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+        border-radius: 999px;
+        transition: width .35s ease;
+      }
+      .q-num {
+        margin: 30px 0 2px; font-size: 13px; letter-spacing: .35em;
+        color: var(--gold); font-weight: 700;
+      }
+      .q-text {
+        margin: 0 0 24px;
+        font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.45; letter-spacing: .02em;
+      }
+      .options { display: grid; gap: 12px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%; text-align: left;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 16px;
+        font-size: 16px; font-family: inherit; color: var(--ink);
+        cursor: pointer; min-height: 56px;
+        transition: border-color .15s ease, background .15s ease, transform .1s ease;
+      }
+      .opt:active { transform: scale(.99); }
+      .opt .mark {
+        flex: none;
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700;
+        font-family: "Songti SC", serif;
+      }
+      .opt.picked {
+        border-color: var(--gold);
+        background: #f6ecd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        .opt.picked { background: #2c2f5e; }
+      }
+      .opt.picked .mark { background: var(--gold); color: #fff8e7; }
+      .quiz-nav { margin-top: 22px; }
+      .back-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-faint); font-size: 14px; font-family: inherit;
+        padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- 揭晓中 ---------- */
+      .reveal { text-align: center; padding: 90px 10px 60px; }
+      .moon {
+        width: 74px; height: 74px; margin: 0 auto 26px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #f6e2a0, #d9b45c 62%, #b98f34);
+        box-shadow: 0 0 44px rgba(217, 180, 92, .55);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.07); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .moon { animation: none; } }
+      .reveal h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: .1em; }
+      .reveal p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ""; } 25% { content: "。"; } 50% { content: "。。"; } 75% { content: "。。。"; } }
+
+      /* ---------- 结果 ---------- */
+      .result-wrap { padding-top: 26px; }
+      .result-label { text-align: center; font-size: 13px; letter-spacing: .45em; text-indent: .45em; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+      .result-card {
+        background: linear-gradient(160deg, var(--card-bg-2), var(--card-bg));
+        color: var(--card-ink);
+        border-radius: 20px;
+        padding: 30px 24px 26px;
+        position: relative;
+        box-shadow: 0 18px 44px rgba(10, 12, 32, .35);
+        overflow: hidden;
+      }
+      .result-card::before {
+        content: ""; position: absolute; inset: 9px;
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 13px; pointer-events: none;
+      }
+      .result-card .seal { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; font-size: 24px; }
+      .r-name {
+        margin: 0; font-size: clamp(34px, 10vw, 48px);
+        font-weight: 900; letter-spacing: .08em; line-height: 1.2;
+        color: var(--card-ink);
+        padding-right: 52px;
+      }
+      .r-era { margin: 8px 0 0; font-size: 14px; color: var(--card-gold); letter-spacing: .14em; }
+      .r-big {
+        margin: 18px 0 0;
+        font-size: clamp(58px, 16vw, 78px); font-weight: 900; line-height: 1;
+        color: var(--card-gold);
+      }
+      .r-big small { font-size: 30px; }
+      .r-level {
+        display: inline-block; margin: 12px 0 0;
+        border: 1px solid rgba(217, 180, 92, .55); border-radius: 999px;
+        padding: 4px 14px; font-size: 14px; font-weight: 700;
+        color: var(--card-gold); letter-spacing: .08em;
+      }
+      .r-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+      .r-stat {
+        border: 1px solid rgba(217, 180, 92, .45); border-radius: 999px;
+        padding: 5px 12px; font-size: 13px; color: var(--card-gold);
+      }
+      .r-stat b { color: var(--card-ink); font-weight: 700; }
+      .r-verdict {
+        margin: 20px 0 0; font-size: 18.5px; font-weight: 700; line-height: 1.55;
+        color: var(--card-ink);
+      }
+      .r-verdict::before { content: "「"; color: var(--card-gold); }
+      .r-verdict::after { content: "」"; color: var(--card-gold); }
+      .r-desc { margin: 14px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--card-soft); }
+      .radar-wrap { margin: 20px auto 0; max-width: 300px; }
+      .radar-wrap svg { width: 100%; height: auto; display: block; }
+      .r-rows { margin-top: 22px; border-top: 1px dashed rgba(217, 180, 92, .4); padding-top: 18px; display: grid; gap: 13px; }
+      .r-row { display: flex; gap: 12px; font-size: 14.5px; }
+      .r-row dt {
+        flex: none; width: 74px; color: var(--card-gold);
+        font-weight: 700; letter-spacing: .08em; margin: 0;
+      }
+      .r-row dd { margin: 0; color: var(--card-ink); line-height: 1.6; }
+      .r-foot {
+        margin: 22px 0 0; text-align: center;
+        font-size: 12px; letter-spacing: .3em; color: var(--card-soft);
+      }
+      .result-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .shot-hint { text-align: center; font-size: 13px; color: var(--ink-faint); margin: 14px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 首页 -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-seal" id="hero-seal">测</div>
+          <p class="over serif" id="hero-over"></p>
+          <h1 class="serif" id="hero-title"></h1>
+          <p class="hero-sub" id="hero-sub"></p>
+        </div>
+        <p class="intro" id="intro"></p>
+        <div class="meta-row" id="meta-row"></div>
+        <button class="btn btn-gold serif" id="btn-start" type="button"></button>
+        <p class="hint" id="hint"></p>
+
+        <div class="section-head">
+          <h2 class="serif" id="atlas-title"></h2>
+          <p id="atlas-sub"></p>
+        </div>
+        <div class="atlas" id="atlas"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-top">
+          <div class="progress-meta">
+            <span id="quiz-note">凭感觉选，别回头改</span>
+            <span><span class="now" id="q-now">1</span> / 12</span>
+          </div>
+          <div class="bar"><i id="bar-fill"></i></div>
+          <p class="q-num serif" id="q-num">第 一 题</p>
+          <h2 class="q-text serif" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="quiz-nav">
+            <button class="back-btn" id="btn-back" type="button">← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 揭晓中 -->
+      <section class="view" id="view-reveal">
+        <div class="reveal">
+          <div class="moon" aria-hidden="true"></div>
+          <h2 class="serif" id="reveal-title"></h2>
+          <p id="reveal-sub"></p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="view" id="view-result">
+        <div class="result-wrap">
+          <p class="result-label" id="result-label"></p>
+          <article class="result-card" id="result-card"></article>
+          <div class="result-actions">
+            <button class="btn btn-gold serif" id="btn-again" type="button">再 测 一 次</button>
+            <button class="btn btn-ghost" id="btn-home" type="button">看看其他结果</button>
+          </div>
+          <p class="shot-hint" id="shot-hint"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============================================================
+         只改这一段：CONFIG / RESULTS / QUESTIONS
+         下面的引擎代码不要改。
+         占位符已全部替换干净。
+         ============================================================ */
+
+      var CONFIG = {
+        title: "最适合你的城市",
+        heroSeal: "城",
+        over: "城市匹配档案",
+        heroSub: "测测你骨子里是哪座城的人",
+        intro: "有人天生就该住在海边，有人离了火锅活不过三天。<br>12 道题，测出你最适合待的城市。<br><b>测完就知道，你该往哪儿搬了。</b>",
+        meta: ["12 道题，一分钟测完", "凭感觉选，选错不退", "10 座城市"],
+        startBtn: "测测我适合哪座城",
+        hint: "测完截图发给闺蜜，看她服不服",
+        atlasTitle: "城市图鉴",
+        atlasSub: "10 座城，先偷看一眼",
+        quizNote: "凭感觉选，别回头改",
+        revealTitle: "正在翻你的城市档案",
+        revealSub: "别急，正在帮你算哪座城最配你",
+        resultLabel: "你 的 结 果 是",
+        shotHint: "截图存好，发给朋友对一对。",
+        mode: "count",
+        order: ["chengdu", "shanghai", "dali", "shenzhen", "xian", "hangzhou", "changsha", "qingdao", "chongqing", "suzhou"],
+        bands: [],
+        levels: [],
+        atlas: [
+          { seal: "成", name: "成都", tagline: "火锅配茶馆，日子巴适得很" },
+          { seal: "沪", name: "上海", tagline: "精致是日常，洋气是本能" },
+          { seal: "理", name: "大理", tagline: "风花雪月，慢下来才对味" },
+          { seal: "深", name: "深圳", tagline: "搞钱搞事业，年轻人拼一把" },
+          { seal: "安", name: "西安", tagline: "一碗面一座城，古都味儿拉满" },
+          { seal: "杭", name: "杭州", tagline: "西湖边上走一走，烦恼全没有" },
+          { seal: "沙", name: "长沙", tagline: "夜宵配奶茶，快乐直接拉满" },
+          { seal: "青", name: "青岛", tagline: "海风一吹，啥烦恼都散了" },
+          { seal: "渝", name: "重庆", tagline: "火锅配夜景，热辣滚烫的人生" },
+          { seal: "苏", name: "苏州", tagline: "温温柔柔过日子，精致又从容" }
+        ]
+      };
+
+      var RESULTS = {
+        chengdu: {
+          seal: "成", name: "成都", sub: "慢生活的老家",
+          stats: [{ k: "匹配度", v: "96%" }, { k: "城市气质", v: "巴适得很" }],
+          verdict: "你不是懒，你就是天生适合慢悠悠地活",
+          desc: "成都这地方，节奏慢得刚刚好。你最受不了被人催，火锅一涮、茶一泡，一下午就过去了，这日子你过得可太顺了。别人觉得你没追求，你自己心里清楚得很，日子过得舒服才是真的赢。",
+          rows: [
+            ["上榜理由", "你爱吃、爱玩、爱躺平，成都的节奏跟你严丝合缝，换个快节奏城市你三天就得喊累。"],
+            ["适合的生活方式", "上午睡到自然醒，下午茶馆坐一坐，晚上火锅安排上，夜宵再来一顿烧烤。"],
+            ["必去的地方", "宽窄巷子晃一圈，人民公园喝碗盖碗茶，晚上去九眼桥吹吹风。"],
+            ["你的城市人设", "成都本地通本通，走到哪儿都像回了自己家，朋友来了全靠你带路。"]
+          ]
+        },
+        shanghai: {
+          seal: "沪", name: "上海", sub: "精致本精的舞台",
+          stats: [{ k: "匹配度", v: "93%" }, { k: "城市气质", v: "洋气又讲究" }],
+          verdict: "你天生就是吃精致这碗饭的",
+          desc: "上海配你，真的不亏。你讲究、爱打扮，出门前照镜子能照十分钟，咖啡要喝手冲的，拍照要找好角度的。别人觉得你事多，你觉得这叫对生活有要求，大城市的快节奏你一点都不怕。",
+          rows: [
+            ["上榜理由", "你爱热闹、爱时髦、爱搞点新鲜的，上海的商场、展览、咖啡馆全对你的胃口。"],
+            ["适合的生活方式", "白天上班搞事业，晚上约闺蜜吃brunch，周末逛展打卡，朋友圈天天有新料。"],
+            ["必去的地方", "外滩吹风看夜景，武康路拍拍照，陆家嘴仰头看看高楼，提醒自己要加油。"],
+            ["你的城市人设", "行走的时尚博主，朋友圈的封面人物，出门自带滤镜的那种。"]
+          ]
+        },
+        dali: {
+          seal: "理", name: "大理", sub: "躺平人的天堂",
+          stats: [{ k: "匹配度", v: "95%" }, { k: "城市气质", v: "风花雪月" }],
+          verdict: "别卷了，你骨子里就是想去大理晒太阳的人",
+          desc: "大理这地方就是为你长的。你不想赶时间，不想被催，洱海边一坐，风一吹，心里那点烦恼全散了。别人觉得你逃避，你觉得这叫清醒，人生那么长，凭什么天天绷着。",
+          rows: [
+            ["上榜理由", "你爱自由、爱发呆、爱慢节奏，大理的阳光和洱海就是你的充电宝。"],
+            ["适合的生活方式", "早上睡到自然醒，下午洱海边骑车发呆，晚上小院里喝茶看星星。"],
+            ["必去的地方", "洱海骑行一圈，古城里晃悠晃悠，找个小院住下来，啥也不干就晒太阳。"],
+            ["你的城市人设", "朋友圈里的诗人，别人加班你晒太阳，别人焦虑你数云朵。"]
+          ]
+        },
+        shenzhen: {
+          seal: "深", name: "深圳", sub: "搞钱人的战场",
+          stats: [{ k: "匹配度", v: "92%" }, { k: "城市气质", v: "拼就对了" }],
+          verdict: "你不是爱加班，你是真的想把日子过好",
+          desc: "深圳这地方，节奏快是快，但你一点都不怵。你目标感强，搞钱有规划，工资到账先存一半，剩下的该花也花。别人觉得你太拼，你自己知道，你拼的是以后的好日子。",
+          rows: [
+            ["上榜理由", "你有目标、能吃苦、执行力强，深圳的机会多、节奏快，正好配得上你的野心。"],
+            ["适合的生活方式", "白天搞事业搞得风生水起，晚上约朋友吃顿好的犒劳自己，周末充电学习不掉队。"],
+            ["必去的地方", "人才公园看夜景，华强北逛逛电子潮品，海边走一走，给自己放个小假。"],
+            ["你的城市人设", "朋友圈里的奋斗搭子，搞钱路上的靠谱队友，跟你混总能学到点东西。"]
+          ]
+        },
+        xian: {
+          seal: "安", name: "西安", sub: "一碗面一座城",
+          stats: [{ k: "匹配度", v: "94%" }, { k: "城市气质", v: "古都味儿拉满" }],
+          verdict: "你这个人，有点老灵魂，西安正对你胃口",
+          desc: "西安这地方，厚重得很，跟你挺搭。你爱吃面，爱热闹，爱有点历史感的东西，兵马俑看一遍不够，还想再看一遍。别人觉得你老派，你觉得这叫有底蕴，活得踏实。",
+          rows: [
+            ["上榜理由", "你重感情、爱吃、爱热闹，西安的烟火气和历史感，你一待就上头。"],
+            ["适合的生活方式", "早上肉夹馍凉皮安排上，下午城墙根儿走一走，晚上大唐不夜城看灯看表演。"],
+            ["必去的地方", "兵马俑必打卡，回民街吃到撑，城墙上骑车看日落。"],
+            ["你的城市人设", "朋友圈里的美食向导，谁来西安玩都得先问你，吃喝玩乐你全包了。"]
+          ]
+        },
+        hangzhou: {
+          seal: "杭", name: "杭州", sub: "西湖边上的浪漫",
+          stats: [{ k: "匹配度", v: "95%" }, { k: "城市气质", v: "温柔又体面" }],
+          verdict: "你过日子的样子，西湖看了都羡慕",
+          desc: "杭州这地方，温柔得很，跟你的性子一模一样。你喜欢有山有水的地方，喜欢下雨天，喜欢慢悠悠地散步。别人觉得你太佛系，你觉得这叫会生活，好日子就得慢慢过。",
+          rows: [
+            ["上榜理由", "你爱美、爱安静、爱有格调的生活，杭州的西湖和龙井茶，全长在你的审美点上。"],
+            ["适合的生活方式", "早上西湖边跑步，下午找个茶室喝茶看书，晚上湖边散步吹风。"],
+            ["必去的地方", "西湖走一圈，灵隐寺上柱香，龙井村喝口新茶，晚上看场西湖边的演出。"],
+            ["你的城市人设", "朋友圈里的岁月静好本好，照片一发全是氛围感，别人都问你在哪儿拍的。"]
+          ]
+        },
+        changsha: {
+          seal: "沙", name: "长沙", sub: "快乐直接拉满",
+          stats: [{ k: "匹配度", v: "94%" }, { k: "城市气质", v: "热辣又好玩" }],
+          verdict: "你这个人，快乐就是要大声说出来",
+          desc: "长沙这地方，热闹得很，跟你简直是天生一对。你爱吃辣，爱夜宵，爱跟朋友凑一块儿，臭豆腐一吃、奶茶一喝，啥烦恼都忘了。别人觉得你太闹腾，你觉得人生苦短，开心最重要。",
+          rows: [
+            ["上榜理由", "你爱热闹、爱吃、爱玩，长沙的夜市和小吃街就是你的快乐老家。"],
+            ["适合的生活方式", "白天睡到自然醒，下午约闺蜜逛街喝奶茶，晚上夜市从头吃到尾。"],
+            ["必去的地方", "五一广场吃吃吃，橘子洲头看烟花，太平老街晃一圈，夜宵安排到半夜。"],
+            ["你的城市人设", "朋友圈里的快乐源泉，走到哪儿笑到哪儿，跟你出门就没无聊过。"]
+          ]
+        },
+        qingdao: {
+          seal: "青", name: "青岛", sub: "海边长大的自由",
+          stats: [{ k: "匹配度", v: "93%" }, { k: "城市气质", v: "海风味儿十足" }],
+          verdict: "你这人啊，心里装着一片海",
+          desc: "青岛这地方，有海有风，跟你太配了。你喜欢自由，喜欢发呆，心情不好就想去海边走走，啤酒一喝、蛤蜊一吃，啥事儿都过去了。别人觉得你心大，你觉得这叫想得开。",
+          rows: [
+            ["上榜理由", "你爱自由、爱大海、爱慢节奏，青岛的海风一吹，你的烦恼全跑光了。"],
+            ["适合的生活方式", "早上起来去海边踩踩水，下午老城区逛逛，晚上约朋友喝啤酒吃蛤蜊。"],
+            ["必去的地方", "栈桥看海，八大关拍拍照，五四广场吹吹风，晚上去啤酒街走一圈。"],
+            ["你的城市人设", "朋友圈里的海边少年，照片里全是蓝天大海，别人看了都想跟你换人生。"]
+          ]
+        },
+        chongqing: {
+          seal: "渝", name: "重庆", sub: "热辣滚烫的人生",
+          stats: [{ k: "匹配度", v: "96%" }, { k: "城市气质", v: "辣得过瘾" }],
+          verdict: "你这辈子，注定是吃火锅长大的",
+          desc: "重庆这地方，热辣得很，跟你简直是一个模子刻出来的。你爱吃辣，爱热闹，性格直来直去，火锅一涮、夜景一看，人生就圆满了。别人觉得你太冲，你觉得这叫真实，不装。",
+          rows: [
+            ["上榜理由", "你性格直、爱吃辣、爱热闹，重庆的火锅和夜景，你一来就走不动道。"],
+            ["适合的生活方式", "中午一顿火锅，晚上解放碑逛一圈，半夜再来一顿夜宵，日子过得热气腾腾。"],
+            ["必去的地方", "洪崖洞看夜景，解放碑吃火锅，磁器口晃一圈，轻轨穿楼打个卡。"],
+            ["你的城市人设", "朋友圈里的火锅代言人，谁想吃火锅第一个想到的就是你。"]
+          ]
+        },
+        suzhou: {
+          seal: "苏", name: "苏州", sub: "温温柔柔过日子",
+          stats: [{ k: "匹配度", v: "92%" }, { k: "城市气质", v: "精致又从容" }],
+          verdict: "你这个人，温柔里藏着讲究",
+          desc: "苏州这地方，温柔得很，跟你的性子太像了。你喜欢精致的日子，喜欢园林，喜欢小桥流水，喜欢慢慢来。别人觉得你太安静，你觉得这叫有品位，好日子不用嚷嚷。",
+          rows: [
+            ["上榜理由", "你爱安静、爱精致、爱有格调的生活，苏州的园林和古镇，全对你的胃口。"],
+            ["适合的生活方式", "早上起来去园林走走，下午找个茶馆喝茶看书，晚上古镇边散步边拍照。"],
+            ["必去的地方", "拙政园逛一圈，平江路走走停停，坐船游一圈古镇，晚上看灯看夜景。"],
+            ["你的城市人设", "朋友圈里的温柔担当，照片一发全是江南味儿，别人看了都想来找你玩。"]
+          ]
+        }
+      };
+
+      var QUESTIONS = [
+        { q: "周末最想干嘛？", options: [
+          { t: "找个茶馆坐一下午，啥也不干", k: "chengdu" },
+          { t: "去外滩吹风拍照，发朋友圈", k: "shanghai" },
+          { t: "洱海边骑车晒太阳", k: "dali" },
+          { t: "去夜市撸串，吃到半夜", k: "changsha" }
+        ]},
+        { q: "早饭你最想吃啥？", options: [
+          { t: "一碗担担面，再来个抄手", k: "chengdu" },
+          { t: "生煎包配豆浆，热乎乎的", k: "shanghai" },
+          { t: "肉夹馍加凉皮，管饱", k: "xian" },
+          { t: "茶餐厅吃个早茶，慢慢来", k: "shenzhen" }
+        ]},
+        { q: "你最喜欢哪种天气？", options: [
+          { t: "一年四季都不冷不热，刚刚好", k: "dali" },
+          { t: "夏天能下海游泳的，越热越好", k: "qingdao" },
+          { t: "四季分明，秋天能看银杏", k: "xian" },
+          { t: "阴雨绵绵也浪漫，适合打伞散步", k: "hangzhou" }
+        ]},
+        { q: "逛街你最爱去哪儿？", options: [
+          { t: "宽窄巷子慢慢晃，边走边吃", k: "chengdu" },
+          { t: "陆家嘴仰头看高楼，顺便打卡", k: "shanghai" },
+          { t: "西湖边走走停停，拍照拍不停", k: "hangzhou" },
+          { t: "解放碑商圈，买买买就对了", k: "chongqing" }
+        ]},
+        { q: "晚上十点，你在干嘛？", options: [
+          { t: "还在火锅店涮毛肚，根本停不下来", k: "chongqing" },
+          { t: "在江边看夜景，吹吹风", k: "shanghai" },
+          { t: "夜市排队买臭豆腐，越晚越香", k: "changsha" },
+          { t: "园林夜游，听会儿评弹", k: "suzhou" }
+        ]},
+        { q: "朋友来找你玩，你带他去哪儿？", options: [
+          { t: "去兵马俑看看，震撼一下", k: "xian" },
+          { t: "去海边赶海，踩水拍照", k: "qingdao" },
+          { t: "去古镇坐船，慢悠悠晃一圈", k: "suzhou" },
+          { t: "去科技园看看，大厂氛围感受一下", k: "shenzhen" }
+        ]},
+        { q: "你的消费观是啥？", options: [
+          { t: "该省省该花花，奶茶不能断", k: "changsha" },
+          { t: "搞钱第一，工资到账先存一半", k: "shenzhen" },
+          { t: "房子不重要，日子过得舒服才重要", k: "dali" },
+          { t: "精致一点怎么了，咖啡要喝手冲的", k: "shanghai" }
+        ]},
+        { q: "你最受不了什么？", options: [
+          { t: "天天堵车，出门就心累", k: "chongqing" },
+          { t: "冬天没暖气，又湿又冷", k: "changsha" },
+          { t: "节奏太快，喘不过气", k: "shenzhen" },
+          { t: "雾霾天，出门都不想出", k: "xian" }
+        ]},
+        { q: "你的理想住所是啥样的？", options: [
+          { t: "老小区，楼下就是菜市场", k: "chengdu" },
+          { t: "江景房，阳台能看夜景", k: "chongqing" },
+          { t: "小院子，能种花养猫", k: "dali" },
+          { t: "临湖的房子，推窗就是西湖", k: "hangzhou" }
+        ]},
+        { q: "平时怎么解压？", options: [
+          { t: "去海边踩水发呆，吹吹海风", k: "qingdao" },
+          { t: "约闺蜜做美甲喝下午茶", k: "suzhou" },
+          { t: "去西湖边跑步，出出汗", k: "hangzhou" },
+          { t: "约一顿火锅，辣到出汗就好了", k: "chengdu" }
+        ]},
+        { q: "你的穿衣风格是？", options: [
+          { t: "宽松舒服，怎么自在怎么来", k: "dali" },
+          { t: "精致时髦，出门必带墨镜", k: "shanghai" },
+          { t: "国潮汉服，拍照绝了", k: "xian" },
+          { t: "改良旗袍，温温婉婉那挂的", k: "suzhou" }
+        ]},
+        { q: "只能带走一个城市的味道，你选？", options: [
+          { t: "麻辣火锅味，闻着就饿", k: "chongqing" },
+          { t: "甜甜的糖醋味，江南那股甜", k: "suzhou" },
+          { t: "龙井茶香，清清淡淡的", k: "hangzhou" },
+          { t: "啤酒加蛤蜊味，海边那股鲜", k: "qingdao" }
+        ]}
+      ];
+
+      /* ============================================================
+         引擎代码（不要改）
+         ============================================================ */
+
+      var CN_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+      var MARKS = ["甲", "乙", "丙", "丁"];
+      var state = { idx: 0, answers: [] };
+
+      function show(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function buildHome() {
+        document.title = CONFIG.title;
+        document.getElementById("hero-seal").textContent = CONFIG.heroSeal;
+        document.getElementById("hero-over").textContent = CONFIG.over;
+        document.getElementById("hero-title").textContent = CONFIG.title;
+        document.getElementById("hero-sub").textContent = CONFIG.heroSub;
+        document.getElementById("intro").innerHTML = CONFIG.intro;
+        var meta = document.getElementById("meta-row");
+        meta.innerHTML = "";
+        CONFIG.meta.forEach(function (m) {
+          var s = document.createElement("span");
+          s.textContent = m;
+          meta.appendChild(s);
+        });
+        document.getElementById("btn-start").textContent = CONFIG.startBtn;
+        document.getElementById("hint").textContent = CONFIG.hint;
+        document.getElementById("atlas-title").textContent = CONFIG.atlasTitle;
+        document.getElementById("atlas-sub").textContent = CONFIG.atlasSub;
+        document.getElementById("quiz-note").textContent = CONFIG.quizNote;
+        document.getElementById("reveal-title").innerHTML = CONFIG.revealTitle + '<span class="dots"></span>';
+        document.getElementById("reveal-sub").textContent = CONFIG.revealSub;
+        document.getElementById("result-label").textContent = CONFIG.resultLabel;
+        document.getElementById("shot-hint").textContent = CONFIG.shotHint;
+        var box = document.getElementById("atlas");
+        box.innerHTML = "";
+        CONFIG.atlas.forEach(function (a) {
+          var card = document.createElement("div");
+          card.className = "atlas-card";
+          card.innerHTML = '<span class="seal">' + esc(a.seal) + '</span>' +
+            '<h3 class="serif">' + esc(a.name) + '</h3><p>' + esc(a.tagline) + '</p>';
+          box.appendChild(card);
+        });
+      }
+
+      function renderQuestion() {
+        var item = QUESTIONS[state.idx];
+        document.getElementById("q-now").textContent = state.idx + 1;
+        document.getElementById("bar-fill").style.width = ((state.idx) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "第 " + CN_NUM[state.idx] + " 题";
+        document.getElementById("q-text").textContent = item.q;
+        document.getElementById("btn-back").style.visibility = state.idx === 0 ? "hidden" : "visible";
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.innerHTML = '<span class="mark">' + MARKS[i] + '</span><span>' + esc(opt.t) + '</span>';
+          b.addEventListener("click", function () { pick(b, opt); });
+          box.appendChild(b);
+        });
+      }
+
+      function pick(btn, opt) {
+        btn.classList.add("picked");
+        state.answers[state.idx] = opt;
+        document.getElementById("bar-fill").style.width = ((state.idx + 1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function () {
+          if (state.idx < QUESTIONS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            finish();
+          }
+        }, 240);
+      }
+
+      function computeKey() {
+        var mode = CONFIG.mode;
+        if (mode === "bands") {
+          var jie = 0;
+          state.answers.forEach(function (o) { if (o.k === "jie") jie++; });
+          for (var i = 0; i < CONFIG.bands.length; i++) {
+            var b = CONFIG.bands[i];
+            if (jie >= b.min && jie <= b.max) return b.key;
+          }
+          return CONFIG.bands[CONFIG.bands.length - 1].key;
+        }
+        if (mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          for (var j = 0; j < CONFIG.levels.length; j++) {
+            var lv = CONFIG.levels[j];
+            if (total >= lv.min && total <= lv.max) return lv.key;
+          }
+          return CONFIG.levels[CONFIG.levels.length - 1].key;
+        }
+        if (mode === "mbti") {
+          var c = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+          state.answers.forEach(function (o) { if (c[o.d] !== undefined) c[o.d]++; });
+          return (c.E >= c.I ? "E" : "I") + (c.S >= c.N ? "S" : "N") +
+                 (c.T >= c.F ? "T" : "F") + (c.J >= c.P ? "J" : "P");
+        }
+        var scores = {};
+        CONFIG.order.forEach(function (k) { scores[k] = 0; });
+        state.answers.forEach(function (o) { if (scores[o.k] !== undefined) scores[o.k]++; });
+        var best = CONFIG.order[0], bestScore = -1;
+        CONFIG.order.forEach(function (k) {
+          if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+        });
+        return best;
+      }
+
+      function radarSvg(radar) {
+        var n = radar.labels.length;
+        var cx = 150, cy = 150, R = 102;
+        function pt(i, r) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+          return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+        }
+        function poly(r) {
+          var s = [];
+          for (var i = 0; i < n; i++) { var p = pt(i, r); s.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+          return s.join(" ");
+        }
+        var g = '<polygon points="' + poly(R) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.66) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>' +
+                '<polygon points="' + poly(R * 0.33) + '" fill="none" stroke="rgba(217,180,92,.25)" stroke-width="1"/>';
+        var axes = "";
+        for (var i = 0; i < n; i++) {
+          var p = pt(i, R);
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(217,180,92,.18)" stroke-width="1"/>';
+        }
+        var vals = "";
+        for (var j = 0; j < n; j++) {
+          var v = radar.values[j];
+          var p2 = pt(j, R * Math.max(0, Math.min(100, v)) / 100);
+          vals += p2[0].toFixed(1) + "," + p2[1].toFixed(1) + " ";
+        }
+        var labels = "";
+        for (var k = 0; k < n; k++) {
+          var lp = pt(k, R + 22);
+          labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" fill="#b9bcda" font-size="12.5" text-anchor="middle">' + esc(radar.labels[k]) + "</text>";
+        }
+        return '<div class="radar-wrap"><svg viewBox="0 0 300 300" role="img" aria-label="雷达图">' +
+          g + axes +
+          '<polygon points="' + vals.trim() + '" fill="rgba(217,180,92,.35)" stroke="#d9b45c" stroke-width="2"/>' +
+          labels + "</svg></div>";
+      }
+
+      function renderResult(key) {
+        var a = RESULTS[key];
+        var html = '<span class="seal">' + esc(a.seal) + "</span>" +
+          '<h2 class="r-name serif">' + esc(a.name) + "</h2>" +
+          '<p class="r-era serif">' + esc(a.sub) + "</p>";
+        if (a.big) html += '<p class="r-big serif">' + esc(a.big) + "</p>";
+        if (a.level) html += '<div><span class="r-level">' + esc(a.level) + "</span></div>";
+        if (a.stats && a.stats.length) {
+          html += '<div class="r-stats">' + a.stats.map(function (s) {
+            return '<span class="r-stat">' + esc(s.k) + " <b>" + esc(s.v) + "</b></span>";
+          }).join("") + "</div>";
+        }
+        html += '<p class="r-verdict serif">' + esc(a.verdict) + "</p>" +
+          '<p class="r-desc">' + esc(a.desc) + "</p>";
+        if (a.radar) html += radarSvg(a.radar);
+        html += '<dl class="r-rows" style="margin:22px 0 0;">' + a.rows.map(function (r) {
+          return '<div class="r-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+        }).join("") + "</dl>" +
+          '<p class="r-foot serif">纯 属 娱 乐 · 准 不 准 你 自 己 心 里 有 数</p>';
+        document.getElementById("result-card").innerHTML = html;
+        show("view-result");
+      }
+
+      function finish() {
+        show("view-reveal");
+        var key = computeKey();
+        var pct = null;
+        if (CONFIG.mode === "points") {
+          var total = 0;
+          state.answers.forEach(function (o) { total += (o.p || 0); });
+          pct = Math.round(total / 36 * 100);
+        }
+        setTimeout(function () {
+          if (pct !== null && RESULTS[key] && RESULTS[key].big === undefined) {
+            RESULTS[key].big = pct + "%";
+          }
+          renderResult(key);
+        }, 1600);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (state.idx > 0) { state.idx--; renderQuestion(); }
+      });
+      document.getElementById("btn-again").addEventListener("click", function () {
+        state = { idx: 0, answers: [] };
+        show("view-quiz");
+        renderQuestion();
+      });
+      document.getElementById("btn-home").addEventListener("click", function () {
+        show("view-home");
+      });
+
+      buildHome();
+    </script>
+  </body>
+</html>
